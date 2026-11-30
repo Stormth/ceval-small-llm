@@ -25,6 +25,49 @@
 
 如果要把 baseline 换成 1.5B，复制一份配置并只改 `experiment.id` 和 `model.name_or_path`，然后用同一份 `data/subset.jsonl` 重新跑基线。不同模型的结果不能直接混在同一张对照表里。
 
+## 1.1 当前进展与结果（0.5B-Instruct）
+
+已在 8 × RTX 4090 D 上离线完成 `Qwen2.5-0.5B-Instruct` 的全部 8 个实验，每个 200 题，子集 SHA256 为 `e3b946cec2379cad8349a5f0628648a81574e95c54d5b5e972fcf41739e709ae`。
+
+| 实验 | 准确率 | 格式有效 | 截断 | 平均耗时 | 调用/题 |
+|---|---:|---:|---:|---:|---:|
+| exp00 baseline | 12.0% | 34.5% | 28.0% | 1.82s | 1 |
+| exp01 strict | **35.0%** | **100%** | 0% | 0.16s | 1 |
+| exp02 fewshot3 | 11.0% | 29.0% | 16.5% | 1.06s | 1 |
+| exp03 selfcheck | 16.0% | 42.5% | 38.5% | 3.65s | 2 |
+| exp04 vote3 | 21.0% | 55.0% | 55.0% | 3.10s | 3 |
+| abl_vote1 | 9.5% | 25.0% | 40.0% | 2.28s | 1 |
+| abl_vote3 | 21.0% | 55.0% | 55.0% | 3.13s | 3 |
+| abl_vote5 | 31.5% | 72.0% | 66.5% | 3.23s | 5 |
+
+关键发现：
+
+- **严格格式提示收益最大**：准确率 12% → 35%，格式有效率 34.5% → 100%，说明基线低分主要来自“答案不可解析”，而非纯粹知识不足。
+- **投票随采样数单调提升**：9.5% → 21% → 31.5%（n=1/3/5）；但截断率也从 40% 升到 66.5%。
+- `exp04 vote3` 与 `abl_vote3` 结果完全一致（同配置），验证流程一致；同机重跑 `exp01` 的 200 题答案与原始输出零差异。
+
+复现命令（模型已在 `models/Qwen2.5-0.5B-Instruct`，离线运行）：
+
+```bash
+python scripts/check_subset.py
+python -m pytest -q
+
+HF_HUB_OFFLINE=1 EXTRA_ARGS="--model-path models/Qwen2.5-0.5B-Instruct --offline" \
+  bash scripts/run_parallel.sh configs/experiments/baseline.yaml 8 outputs/exp00_baseline
+
+python scripts/collect_results.py   # 生成 outputs/comparison.{csv,md}
+```
+
+已产出的分析材料：
+
+- `docs/experiment_log.csv`：8 个实验的完整记录表
+- `docs/error_cases.md`：7 个真实错误案例及完整 `raw_output`
+- `docs/cross_reproduction.md`：同机重复验证记录
+- `outputs/final_report.md`：结果分析报告（本地生成，`outputs/` 不入库）
+- `data/env_report.json`、`data/model_manifest.json`：环境与模型校验存档
+
+> 1.5B-Instruct 的演示结果归档在 `outputs/_demo_1p5b/`，不属于正式对照，也不上传。
+
 ## 2. 目录结构
 
 ```text

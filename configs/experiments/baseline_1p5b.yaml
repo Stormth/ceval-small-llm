@@ -1,0 +1,23 @@
+extends: ../base.yaml
+
+experiment:
+  id: exp00_baseline_1p5b
+  owner: shared
+  description: "Qwen2.5-1.5B-Instruct, zero-shot, C-Eval official-style prompt, greedy decoding. Separate baseline; use --model-path for an offline local checkpoint."
+
+model:
+  name_or_path: Qwen/Qwen2.5-1.5B-Instruct
+  local_files_only: false
+
+prompt:
+  template: baseline
+
+method:
+  name: single
+
+generation:
+  do_sample: false
+  max_new_tokens: 128
+
+output:
+  run_dir: null

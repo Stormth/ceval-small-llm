@@ -53,9 +53,10 @@ def compute_summary(
 ) -> dict[str, Any]:
     if not results:
         raise ValueError("Cannot summarize an empty result set")
+    model_cfg = (config or {}).get("model", {})
     return {
         "experiment_id": experiment_id,
-        "model": (config or {}).get("model", {}).get("name_or_path"),
+        "model": model_cfg.get("local_path") or model_cfg.get("name_or_path"),
         "overall": _stats(results),
         "per_subject": _group(results, "subject"),
         "per_category": _group(results, "category"),
