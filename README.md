@@ -1,331 +1,405 @@
 # C-Eval 小语言模型评测工程
 
-这是一个面向课程课题的**可复现 C-Eval 评测工程**：在本地或集群上用 PyTorch + Transformers 加载一个小型中文指令模型，完成固定子集上的基线评测、成员改进和消融分析。
+面向课程课题《C-Eval 基准上的小语言模型评测、改进与消融分析》的可复现评测工程：用 PyTorch + Transformers 加载小型中文指令模型，在**冻结的 200 题 C-Eval 子集**上完成基线、4 项成员改进与 1 组采样次数消融，并给出本机与集群两条可执行路径。
 
-> 结论口径：本项目报告的是 **“C-Eval 本组自选子集”** 上的结果，不是完整 C-Eval 官方成绩，也不是独立测试集成绩。
+> **口径声明**：本项目所有数字均为「C-Eval 本组自选子集」结果，不是完整 C-Eval 官方成绩，也不是独立测试集成绩。
+> **禁止**：把模型卡/论文数字当作自己的基线；按模型答对与否挑题或删题；只重跑答错题目；对某个方案单独调解析器。
 
-## 1. 已固定的实验要素
+---
 
-| 项目 | 当前设置 |
+## 1. 当前进展（先读这一节）
+
+### 1.1 已完成：`Qwen/Qwen2.5-0.5B-Instruct` 全部 8 个实验
+
+在 8 × RTX 4090 D、离线模式、同一份 200 题子集上完成（每个实验 200 题，fp16，`commit f4667cb2`）。
+
+| 实验 | 改动 | 准确率 | 格式有效 | 截断 | 平均耗时 | 调用/题 |
+|---|---|---:|---:|---:|---:|---:|
+| exp00 baseline | 官方风格零样本，greedy，`max_new_tokens=128` | 12.0% | 34.5% | 28.0% | 1.82 s | 1 |
+| exp01 strict | 严格格式提示，`max_new_tokens=32` | **35.0%** | **100%** | 0% | 0.16 s | 1 |
+| exp02 fewshot3 | 每科 3 条 dev 示例 | 11.0% | 29.0% | 16.5% | 1.06 s | 1 |
+| exp03 selfcheck | 作答 + 复核两轮 | 16.0% | 42.5% | 38.5% | 3.65 s | 2 |
+| exp04 vote3 | 采样 3 次多数投票（T=0.7） | 21.0% | 55.0% | 55.0% | 3.10 s | 3 |
+| abl_vote1 | 消融：采样 1 次 | 9.5% | 25.0% | 40.0% | 2.28 s | 1 |
+| abl_vote3 | 消融：采样 3 次 | 21.0% | 55.0% | 55.0% | 3.13 s | 3 |
+| abl_vote5 | 消融：采样 5 次 | 31.5% | 72.0% | 66.5% | 3.23 s | 5 |
+
+已归档的分析材料：`docs/experiment_log.csv`（8 个实验完整记录）、`docs/error_cases.md`（7 个真实错误案例与 `raw_output`）、`docs/cross_reproduction.md`（同机重复验证：exp01 重跑 200 题答案与原始输出零差异）、`data/env_report.json`、`data/model_manifest.json`。1.5B 演示结果在 `outputs/_demo_1p5b/`，不属于正式对照。
+
+> ⚠️ 上表 8 组数字所用的子集文件与仓库内 `data/subset.jsonl` **不是同一份**（哈希与逐题内容均不同），目前无法仅凭仓库复现，详见 §9 P1 与 §2.3。
+
+### 1.2 待办（接手后按序处理）
+
+| 项目 | 状态 | 说明 |
+|---|---|---|
+| **子集一致性** | ❌ **阻塞** | `data/subset_manifest.json` 记录 `e3b946ce…`，仓库内 `data/subset.jsonl` 实际是 `92c3e860…`；本机用仓库子集复跑基线得到 **16.5%**，而集群报告 **12.0%**，说明**题目本身不同**，不只是序列化差异。见 §9 P1 |
+| 本机复现验证 | ❌ 不一致 | RTX 3050 Laptop（4 GB）200 题基线：准确率 16.5%、格式有效 42.5%、截断 11.0%；与集群 12.0% / 34.5% / 28.0% 三项全不符。见 §2.3 |
+| exp01 实验设计 | ⚠️ 需说明 | 同时改了提示模板与 `max_new_tokens`（128→32），是双变量，见 §9 P2 |
+| 集群运行方式 | ⚠️ 需说明 | 课题要求“不依赖学校 GPU 服务器”，当前正式结果来自 8×4090 D，见 §9 P5 |
+
+---
+
+## 2. 本机环境与性能实测（RTX 3050 Laptop，4 GB）
+
+| 项目 | 实测值 |
 |---|---|
-| Baseline | `Qwen/Qwen2.5-0.5B-Instruct` |
-| 评测集 | C-Eval `val` 分割，固定 200 题 |
-| 学科 | 8 个学科 × 每科 25 题 |
-| 随机种子 | `42`，按学科独立抽样 |
-| 评分 | 生成答案 + 最后一行固定规则解析 |
-| 解码 | greedy，`max_new_tokens=128` |
-| 运行 | 每张 GPU 一个进程，按题目分片 |
+| OS / Shell | Windows / PowerShell 5.1 |
+| Python | 3.11.4 |
+| torch | 2.2.1 + cu121（`torch.cuda.is_available()=True`） |
+| transformers | 4.49.0（numpy 1.26.4 / pyyaml 6.0 / tqdm 4.65.0） |
+| GPU / 内存 / 磁盘 | RTX 3050 Laptop **4096 MiB**（驱动 617.14）/ 17.0 GB / 97 GB 可用 |
+| 模型 | Qwen2.5-0.5B-Instruct，fp16，权重 988,097,824 B（942.3 MB） |
+| 峰值显存（约 200 token 输入 + 64 token 生成） | **1.04 GB** |
+| 生成吞吐（batch=1） | **≈ 18 tok/s** |
+| 生成吞吐（batch=8） | **≈ 139 tok/s**（近 8×，显存几乎不变） |
+| 基线单题耗时（40 题探针） | **2.33 s/题**（总 93.3 s，平均输出 30.9 token） |
 
-子集已经生成并纳入仓库：
+**模型规模边界**：0.5B fp16 是 4 GB 卡的稳妥上限。1.5B fp16 权重约 3.1 GB，剩余显存不足以容纳 KV cache/激活，batch>1 会 OOM；3B（约 6 GB）不可行，4-bit 需 bitsandbytes（Windows 支持不稳）。“模型规模对照”不在本课题范围，写进局限即可。
 
-- `data/subset.jsonl`：200 道固定题目
-- `data/subset_manifest.json`：种子、学科、题量、数据集 revision、SHA256
-- `data/fewshot_examples.jsonl`：24 条 dev 示例，供少样本实验使用
-- 这些文件在跑模型前就已经冻结，后续不得按结果换题
+### 2.1 40 题探针（只用于验证链路，不是实验结论）
 
-如果要把 baseline 换成 1.5B，复制一份配置并只改 `experiment.id` 和 `model.name_or_path`，然后用同一份 `data/subset.jsonl` 重新跑基线。不同模型的结果不能直接混在同一张对照表里。
+n=40（accountant 25 + art_studies 15）：准确率 **15.0%**、格式有效率 **42.5%**、截断率 5.0%、平均 2.33 s/题。
 
-## 1.1 当前进展与结果（0.5B-Instruct）
+### 2.2 解析口径的敏感性（重要）
 
-已在 8 × RTX 4090 D 上离线完成 `Qwen2.5-0.5B-Instruct` 的全部 8 个实验，每个 200 题，子集 SHA256 为 `e3b946cec2379cad8349a5f0628648a81574e95c54d5b5e972fcf41739e709ae`。
+用同一批 40 条原始输出、只改解析规则为“取首个明确答案”（`答案：X` / 首行 `X.` / 独占一行 `X`），结果变为 **格式有效率 85%、准确率 32.5%**。差异全部来自解析器，不来自模型能力 —— 这是 §9 P3 的量化依据。
 
-| 实验 | 准确率 | 格式有效 | 截断 | 平均耗时 | 调用/题 |
-|---|---:|---:|---:|---:|---:|
-| exp00 baseline | 12.0% | 34.5% | 28.0% | 1.82s | 1 |
-| exp01 strict | **35.0%** | **100%** | 0% | 0.16s | 1 |
-| exp02 fewshot3 | 11.0% | 29.0% | 16.5% | 1.06s | 1 |
-| exp03 selfcheck | 16.0% | 42.5% | 38.5% | 3.65s | 2 |
-| exp04 vote3 | 21.0% | 55.0% | 55.0% | 3.10s | 3 |
-| abl_vote1 | 9.5% | 25.0% | 40.0% | 2.28s | 1 |
-| abl_vote3 | 21.0% | 55.0% | 55.0% | 3.13s | 3 |
-| abl_vote5 | 31.5% | 72.0% | 66.5% | 3.23s | 5 |
+### 2.3 本机 200 题基线复跑（与集群结果不一致，重要）
 
-关键发现：
-
-- **严格格式提示收益最大**：准确率 12% → 35%，格式有效率 34.5% → 100%，说明基线低分主要来自“答案不可解析”，而非纯粹知识不足。
-- **投票随采样数单调提升**：9.5% → 21% → 31.5%（n=1/3/5）；但截断率也从 40% 升到 66.5%。
-- `exp04 vote3` 与 `abl_vote3` 结果完全一致（同配置），验证流程一致；同机重跑 `exp01` 的 200 题答案与原始输出零差异。
-
-复现命令（模型已在 `models/Qwen2.5-0.5B-Instruct`，离线运行）：
-
-```bash
-python scripts/check_subset.py
-python -m pytest -q
-
-HF_HUB_OFFLINE=1 EXTRA_ARGS="--model-path models/Qwen2.5-0.5B-Instruct --offline" \
-  bash scripts/run_parallel.sh configs/experiments/baseline.yaml 8 outputs/exp00_baseline
-
-python scripts/collect_results.py   # 生成 outputs/comparison.{csv,md}
+```powershell
+python scripts/run_eval.py --config configs/experiments/baseline.yaml `
+  --model-path D:\models\Qwen2.5-0.5B-Instruct --offline `
+  --run-dir outputs/_verify_baseline
 ```
 
-已产出的分析材料：
+| 指标 | 集群报告（8×4090D） | 本机复跑（仓库内子集） |
+|---|---:|---:|
+| 准确率 | 12.0%（24/200） | **16.5%（33/200）** |
+| 答案格式有效率 | 34.5%（69/200） | **42.5%（85/200）** |
+| 截断率 | 28.0%（56/200） | **11.0%（22/200）** |
+| 平均单题耗时 | 1.82 s | 2.40 s（总 479 s，平均输出 45.2 token） |
 
-- `docs/experiment_log.csv`：8 个实验的完整记录表
-- `docs/error_cases.md`：7 个真实错误案例及完整 `raw_output`
-- `docs/cross_reproduction.md`：同机重复验证记录
-- `outputs/final_report.md`：结果分析报告（本地生成，`outputs/` 不入库）
-- `data/env_report.json`、`data/model_manifest.json`：环境与模型校验存档
+同一模型文件（SHA256 一致）、同一 `baseline.yaml`（greedy、128 token）、同一提示模板、同一解析器，唯一变化是子集文件内容，三项指标却全部不同。**结论：仓库内的 200 题不是集群实际评测的那 200 题**（详见 §9 P1），因此集群的 8 组数字目前无法从仓库复现。
 
-> 1.5B-Instruct 的演示结果归档在 `outputs/_demo_1p5b/`，不属于正式对照，也不上传。
+---
 
-## 2. 目录结构
+## 3. 固定实验要素（冻结，不得按结果修改）
+
+| 要素 | 取值 | 出处 |
+|---|---|---|
+| Baseline 模型 | `Qwen/Qwen2.5-0.5B-Instruct` | `configs/base.yaml` |
+| 评测集 | C-Eval `val`，200 题，8 科 × 25 题 | `data/subset.jsonl` |
+| 抽样 | 每科独立 RNG，种子 `42:{subject}:{split}`，按科随机不放回 | `data/subset_manifest.json` |
+| 学科 | college_economics / accountant / college_programming / electrical_engineer / art_studies / teacher_qualification / environmental_impact_assessment_engineer / civil_servant | `configs/subset.yaml` |
+| 少样本 | `data/fewshot_examples.jsonl`，24 条 dev，每科 3 条，**不在评测子集内** | `configs/experiments/exp2_fewshot.yaml` |
+| 运行精度 | `torch_dtype: auto` → CUDA fp16 / CPU fp32 | `model_runner.py` |
+| 解码 | 基线 greedy，`max_new_tokens=128`；投票实验 T=0.7、top_p=1.0 | `configs/experiments/*.yaml` |
+| 提示 | 官方风格零样本；system=「你是一个严谨的中文考试答题助手。」 | `prompts.py` |
+| 评分 | 生成答案 + 固定规则抽取唯一选项，无法确定计错误 | `parsing.py`（规则见 §10） |
+| 答案分布 | A 49 / B 52 / C 53 / D 46（无位置偏置） | 子集统计 |
+
+**为什么必须 8 个学科**：C-Eval `val` 每科只有 19–24 题（实测：high_school_physics 19、computer_network 19、clinical_medicine 22、law 24、modern_chinese_history 23），选 5 科最多约 100 题，达不到「≥200 题」。8 科 × 25 题是满足「≥200 题 / ≥5 科 / 每科 ≥20 题」的最小可行规模之一。
+
+---
+
+## 4. 目录结构
 
 ```text
 ceval-small-llm/
-├── ceval_eval/                 # 数据、提示、解析、推理、指标
+├── ceval_eval/                 # 公共库
+│   ├── data.py                 # jsonl 读写、SHA256、路径解析
+│   ├── prompts.py              # baseline / strict / cot / fewshot / selfcheck 模板
+│   ├── parsing.py              # 答案抽取 + 多数投票（规则见 §10）
+│   ├── model_runner.py         # HFModelRunner / MockRunner；fp16、chat template
+│   ├── evaluator.py            # 逐题循环、single / self_consistency / self_check
+│   ├── metrics.py              # 总体/分科/分类别指标与 markdown 汇总
+│   └── subjects.py             # 52 个学科的中文名与类别映射
 ├── configs/
 │   ├── base.yaml               # 模型与默认生成配置
-│   ├── subset.yaml             # 固定子集抽样配置
-│   ├── experiments/            # 基线 + 4 项改进
-│   └── ablations/              # 采样次数消融
-├── data/                       # 固定子集与少样本示例
-├── scripts/
-│   ├── make_subset.py          # 重建子集（一般不需要重跑）
-│   ├── check_subset.py         # 校验 SHA256 和题量
-│   ├── run_eval.py             # 单分片评测入口
-│   ├── run_parallel.sh         # 多卡数据并行
-│   ├── merge_shards.py         # 合并分片并生成汇总
-│   ├── collect_results.py      # 生成实验对比表
-│   └── slurm_*.sbatch / *.pbs  # 调度器模板
-├── tests/                      # 解析、提示、指标、子集测试
-├── docs/                       # 实验协议与分析模板
-└── outputs/                    # 运行结果（不提交 Git）
+│   ├── subset.yaml             # 子集抽样配置（种子 42，8 科 × 25）
+│   ├── experiments/            # baseline(+1p5b) + 4 项改进
+│   └── ablations/              # 采样次数 1 / 3 / 5
+├── data/                       # 冻结数据：subset、fewshot、manifest、env_report
+├── scripts/                    # 抽样、校验、评测、合并、对比、清单
+├── tests/                      # 14 个单元测试
+├── docs/                       # 实验协议、记录表、错误案例、复现记录、汇报大纲
+├── outputs/                    # 运行结果（已 gitignore）
+└── README.md
 ```
 
-## 3. 集群环境安装
+---
 
-> 完整的从零到跑完实验的步骤、时间预估、调度器提交和报错排查，见 **[docs/cluster_runbook.md](docs/cluster_runbook.md)**。下面是精简版。
+## 5. 环境安装
 
-下面是通用 Conda 流程，具体 CUDA 版本按集群 `nvidia-smi` 调整。
+依赖（`requirements.txt`）：`transformers>=4.43,<5`、`safetensors>=0.4`、`sentencepiece>=0.1.99`、`pyyaml>=6.0`、`tqdm>=4.66`、`numpy>=1.24`、`huggingface-hub>=0.24`。PyTorch 不锁定版本，按显卡/CUDA 自行安装。
 
 ```bash
-git clone <your-github-repo-url>
-cd ceval-small-llm
+# Linux / 集群（CUDA 12.x 示例）
+python -m venv .venv && source .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cu121
+pip install -r requirements.txt && pip install -e .
+```
 
-conda create -n ceval python=3.11 -y
-conda activate ceval
-
-# 先安装与集群 CUDA 匹配的 PyTorch，例如 CUDA 12.4：
-pip install torch --index-url https://download.pytorch.org/whl/cu124
-
-# 再安装其余依赖
+```powershell
+# Windows / 本机
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install torch --index-url https://download.pytorch.org/whl/cu121   # 无显卡用 CPU 版
 pip install -r requirements.txt
 pip install -e .
 ```
 
-如果集群已经预装 CUDA 版 PyTorch，跳过第一行 `pip install torch`，先确认：
+验证并记录环境：
 
 ```bash
-python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.device_count())"
+python -c "import torch;print(torch.__version__, torch.cuda.is_available(), torch.cuda.device_count())"
+python scripts/env_report.py > data/env_report.json
 ```
 
-必须看到 `True` 和大于 0 的 GPU 数量。也可以把环境信息保存下来：
+---
 
-```bash
-python scripts/env_report.py | tee data/env_report.json
+## 6. 模型获取与校验
+
+**网络实测（2026-12-01，本机）**
+
+| 通道 | 实测 | 结论 |
+|---|---|---|
+| `huggingface.co` 直连 | xet CDN 反复 `Read timed out` | ❌ 不可用 |
+| `hf-mirror.com` | ≈ 0.26 MB/s（942 MB 约 60 min） | ⚠️ 能下但慢 |
+| `modelscope.cn` | **≈ 3.4 MB/s（942 MB 约 5 min）** | ✅ 推荐 |
+
+```powershell
+$dst = "D:\models\Qwen2.5-0.5B-Instruct"
+New-Item -ItemType Directory -Force -Path $dst | Out-Null
+curl.exe -L --retry 3 -o "$dst\model.safetensors" `
+  "https://modelscope.cn/models/Qwen/Qwen2.5-0.5B-Instruct/resolve/master/model.safetensors"
+# 另外 5 个小文件：config.json、tokenizer.json、tokenizer_config.json、merges.txt、vocab.json
 ```
 
-模型下载到共享目录后，记录文件校验值：
+已核验的权重校验值（与 `data/model_manifest.json` 一致）：
 
-```bash
-python scripts/model_manifest.py \
-  --model-dir /shared/models/Qwen2.5-0.5B-Instruct \
-  --output data/model_manifest.json
+```text
+model.safetensors  bytes = 988097824
+model.safetensors  SHA256 = fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe
 ```
 
-## 4. 第一次运行：先做不加载模型的冒烟测试
+重新生成本组模型清单（提交材料需要）：
 
 ```bash
-python scripts/check_subset.py
-python -m pytest -q
+python scripts/model_manifest.py --model-dir <模型目录> --output data/model_manifest.json
+```
 
-python scripts/run_eval.py \
-  --config configs/experiments/baseline.yaml \
-  --mock --limit 8 \
-  --run-dir outputs/smoke_baseline --overwrite
+> 本机这份模型目录没有 `generation_config.json`，不影响加载：所有生成参数都由 YAML 显式给出，不依赖模型自带默认值。`*.safetensors` 已在 `.gitignore` 中排除，仓库只提交清单与校验值。
 
+---
+
+## 7. 冒烟测试（不加载模型，秒级）
+
+```bash
+python scripts/check_subset.py          # 目前会因 §9 P1 报错，见该节
+python -m pytest -q                     # 期望 14 passed
+python scripts/run_eval.py --config configs/experiments/baseline.yaml --mock --limit 8 --run-dir outputs/smoke_baseline --overwrite
 python scripts/merge_shards.py --run-dir outputs/smoke_baseline
 ```
 
-多进程冒烟测试可以加：
+`--mock` 只验证数据→提示→解析→日志→汇总链路，**不能当作实验结果**。
+
+---
+
+## 8. 运行实验
+
+### 8.1 集群多卡（已完成实验所用的方式）
 
 ```bash
-EXTRA_ARGS="--mock" bash scripts/run_parallel.sh \
-  configs/experiments/baseline.yaml 2 outputs/smoke_parallel
-```
+HF_HUB_OFFLINE=1 EXTRA_ARGS="--model-path models/Qwen2.5-0.5B-Instruct --offline" \
+  bash scripts/run_parallel.sh configs/experiments/baseline.yaml 8 outputs/exp00_baseline
 
-`--mock` 只验证数据、提示、解析、日志、汇总链路，**不能当作实验结果**。
-
-## 5. 真实基线
-
-单卡：
-
-```bash
-python scripts/run_eval.py \
-  --config configs/experiments/baseline.yaml \
-  --run-dir outputs/exp00_baseline
-```
-
-多卡（例如 4 张卡）：
-
-```bash
-bash scripts/run_parallel.sh \
-  configs/experiments/baseline.yaml 4 outputs/exp00_baseline
-```
-
-多卡脚本的行为：
-
-- 每张 GPU 启动一个独立进程；
-- 每个进程加载一份模型，按 `sample_id` 分片处理题目；
-- 每个进程写自己的 `per_question.shard-XXX.jsonl`；
-- 全部结束后自动合并为 `per_question.jsonl`、`summary.json`、`summary.md`。
-
-0.5B 模型每卡一份副本压力很小；如果换成 1.5B/3B，先确认单卡显存和加载时间。
-
-## 6. 实验矩阵
-
-| 实验 | 配置 | 改动 | 负责人 |
-|---|---|---|---|
-| 基线 | `baseline.yaml` | 官方风格零样本提示 | 共享 |
-| 改进 1 | `exp1_strict_prompt.yaml` | 严格输出格式，只允许选项字母 | A |
-| 改进 2 | `exp2_fewshot.yaml` | 每科 3 条 dev 少样本示例 | B |
-| 改进 3 | `exp3_selfcheck.yaml` | 两轮：作答 + 复核修正 | C |
-| 改进 4 | `exp4_vote3.yaml` | 每题采样 3 次，多数投票 | D |
-| 消融 1 | `ablations/vote1.yaml` | 采样 1 次 | D |
-| 消融 2 | `ablations/vote3.yaml` | 采样 3 次 | D |
-| 消融 3 | `ablations/vote5.yaml` | 采样 5 次 | D |
-
-运行全部实验：
-
-```bash
 bash scripts/run_parallel.sh configs/experiments/exp1_strict_prompt.yaml 4 outputs/exp01_strict_prompt
-bash scripts/run_parallel.sh configs/experiments/exp2_fewshot.yaml 4 outputs/exp02_fewshot3
-bash scripts/run_parallel.sh configs/experiments/exp3_selfcheck.yaml 4 outputs/exp03_selfcheck
-bash scripts/run_parallel.sh configs/experiments/exp4_vote3.yaml 4 outputs/exp04_vote3
-bash scripts/run_parallel.sh configs/ablations/vote1.yaml 4 outputs/abl_vote1
-bash scripts/run_parallel.sh configs/ablations/vote5.yaml 4 outputs/abl_vote5
+bash scripts/run_parallel.sh configs/experiments/exp2_fewshot.yaml        4 outputs/exp02_fewshot3
+bash scripts/run_parallel.sh configs/experiments/exp3_selfcheck.yaml      4 outputs/exp03_selfcheck
+bash scripts/run_parallel.sh configs/experiments/exp4_vote3.yaml          4 outputs/exp04_vote3
+bash scripts/run_parallel.sh configs/ablations/vote1.yaml                 4 outputs/abl_vote1
+bash scripts/run_parallel.sh configs/ablations/vote5.yaml                 4 outputs/abl_vote5
+
+python scripts/collect_results.py        # outputs/comparison.{csv,md}
 ```
 
-汇总对比表：
+`run_parallel.sh` 每卡一个进程、按 `sample_id` 分片、各自写 `per_question.shard-XXX.jsonl`，结束时自动合并。调度器模板见 `scripts/slurm_*.sbatch`、`scripts/pbs_example.pbs`、`docs/cluster_runbook.md`。
+
+### 8.2 本机单卡 / CPU（PowerShell）
+
+```powershell
+python scripts/run_eval.py `
+  --config configs/experiments/baseline.yaml `
+  --model-path D:\models\Qwen2.5-0.5B-Instruct --offline `
+  --run-dir outputs/exp00_baseline
+
+python scripts/merge_shards.py --run-dir outputs/exp00_baseline
+```
+
+**单进程跑完也必须执行 `merge_shards.py`**：否则只有 `per_question.shard-000.jsonl` 和 `summary.shard-000.json`，`collect_results.py` 找不到 `summary.json`。
+
+### 8.3 估算耗时（本机 RTX 3050，2.33 s/题外推，未实跑）
+
+| 实验 | 估算 |
+|---|---|
+| 基线 200 题 | ≈ 8–17 min（取决于该子集的实际输出长度，实测截断率 28% 的配置更慢） |
+| exp01 strict（32 token） | ≈ 4 min |
+| exp02 fewshot3 | ≈ 12 min |
+| exp03 selfcheck（2 次调用） | ≈ 17 min |
+| exp04 vote3（3 次采样，单次 batch 内并行） | ≈ 15 min |
+| 全矩阵串行 | ≈ 1.5 h |
+| 同上改用 batch=8 | ≈ 15 min（方向 E 的现成素材） |
+| 纯 CPU | 约为 GPU 的 1/10~1/20，仅够跑基线 |
+
+### 8.4 汇总与对比
 
 ```bash
 python scripts/collect_results.py
-# outputs/comparison.csv
-# outputs/comparison.md
-```
 
-查看某项改进相对基线的“改对/改错”题目：
-
-```bash
 python scripts/compare_runs.py \
   --baseline outputs/exp00_baseline \
   --candidate outputs/exp01_strict_prompt
+# 输出 outputs/exp01_strict_prompt/comparison_vs_baseline.md（改对/改错逐题清单）
 ```
 
-输出默认写到 `outputs/exp01_strict_prompt/comparison_vs_baseline.md`，可直接用于错误案例分析。
+---
 
-## 7. 离线或本地模型
+## 9. 已知问题与风险（接手必读）
 
-如果计算节点不能联网，先在可联网节点下载模型，或把模型目录同步到共享存储：
+### P1（阻塞）仓库子集不是集群实际评测的子集
 
-```bash
-python scripts/run_eval.py \
-  --config configs/experiments/baseline.yaml \
-  --model-path /shared/models/Qwen2.5-0.5B-Instruct \
-  --offline \
-  --run-dir outputs/exp00_baseline
-```
+- 现象：`data/subset_manifest.json` 的 `sha256 = e3b946ce…`、`fewshot_sha256 = d3acb023…`，而仓库内 `data/subset.jsonl` 实际哈希为 `92c3e860…`（`fewshot` 为 `f30496ed…`），`python scripts/check_subset.py` 直接 `SystemExit("Subset SHA256 does not match manifest")`。
+- 严重性：这不只是编码差异。§2.3 用仓库子集在本机复跑基线 200 题，得到 16.5% / 42.5% / 11.0%，而集群报告 12.0% / 34.5% / 28.0%，**三项指标全部不同**。模型文件哈希一致、配置与提示一致、greedy 解码确定，因此只能是**评测题目不同**。当前仓库无法复现报告的 8 组数字。
+- 根因（已定位到代码）：`scripts/make_subset.py` 对每个学科取 `rng.sample(range(len(rows)), per_subject)`，**按 API 返回顺序的下标抽样**，而 `fetch_split_rows` 不保证跨次调用顺序稳定；少样本路径先 `sorted(rows, key=id)` 再取，而子集路径没有排序。于是同一 seed、同一 revision，只要行顺序漂移，抽到的题就不同。
+- 影响：违反课题“基线、改进、消融使用同一份预先固定的子集”的核心要求，也违反“不能照搬他人/论文数字”。目前 12.0% → 35.0% 这类对照的题目来源无法自证。
+- 必须做的修复（建议按 1→2 执行）：
+  1. 找回集群上实际使用的 `data/subset.jsonl` 与 `data/fewshot_examples.jsonl`（哈希应为 `e3b946ce…` / `d3acb023…`）提交入库，使 `check_subset.py` 通过，并保留现有 8 组结果；
+  2. 若找不回，就修 `make_subset.py`（抽样前 `rows.sort(key=lambda r: int(r["id"]))`），用 `--force` 重建子集与 manifest，**然后用同一份新子集重跑全部 8 个实验并替换 README 中的数字**，不得新旧结果混用。
+- 判定标准：`check_subset.py` 通过 + 本机复跑基线与报告数字在逐题层面一致（同一 `sample_id` 的 `extracted` 相同）。
 
-也可以设置：
+### P2（影响结论）exp01 是双变量实验
 
-```bash
-export HF_HOME=/shared/hf-cache
-export HF_HUB_OFFLINE=1
-```
+`configs/experiments/exp1_strict_prompt.yaml` 同时改 `prompt.template: baseline → strict` **和** `generation.max_new_tokens: 128 → 32`。
 
-`--offline` 会设置 `local_files_only`，避免计算节点访问网络。
+- 后果：12% → 35% 的 23 pp 提升里，至少混入了“输出更短 → 截断率 28% → 0% → 可解析率上升”的贡献，不能全部归因于提示措辞。
+- 建议：在报告中把 exp01 明确写成“格式 + 长度”复合改动，并补一组只改模板（保留 128）或只改长度（baseline 模板 + 32）的对照；否则“严格提示收益最大”这一结论不成立。
 
-## 8. 调度器
+### P3（影响基线口径）解析规则系统性地压低基线
 
-仓库提供了模板，不绑定具体集群：
+`parsing.py` 只取**最后一个非空行**。0.5B 的常见输出是“第一行给答案、后面跟解析”，末行是解析文本 → 判为格式无效。实测同一批输出换“首个明确答案”规则后：格式有效率 42.5% → 85%、准确率 15% → 32.5%。
 
-- `scripts/slurm_single_gpu.sbatch`
-- `scripts/slurm_multi_gpu.sbatch`
-- `scripts/pbs_example.pbs`
+- 这与集群结果一致：baseline 格式有效率仅 34.5%，而 exp01 强制输出字母后 100%。**基线低分主要来自“答案不可解析”，不是纯粹知识不足。**
+- 处置建议：规则已在跑基线前冻结，且 8 个实验已用同一规则完成，建议**不要中途改规则**；但在报告中必须说明这一口径，并可用“统一重评分”做敏感性分析（对全部 8 个 run 的 `raw_output` 用两种规则各评一遍，一起报）。若确要修，须对所有配置统一重算并说明原因，不得只调某个方案。
 
-提交前需要改三处：
+### P4（影响结论）截断率与采样次数强相关
 
-1. `#SBATCH` / `#PBS` 的资源行；
-2. `module load` 或 `conda activate`；
-3. `CONFIG` 和 `RUN_DIR` 环境变量。
+`abl_vote1/3/5` 截断率 40% → 55% → 66.5%，准确率 9.5% → 21% → 31.5%。投票提升部分来自“更多采样里至少有一条可解析/未被截断”，而非知识改善。报告需同时呈现调用次数、耗时、输出 token 与截断率，并对“同等预算的简单对照”做说明（课题 Q7 明确要求）。
 
-Slurm 单卡示例：
+### P5（合规）正式结果来自 8×RTX 4090 D 集群
 
-```bash
-CONFIG=configs/experiments/baseline.yaml \
-RUN_DIR=outputs/exp00_baseline \
-sbatch scripts/slurm_single_gpu.sbatch
-```
+课题要求“必须在小组成员自有电脑上完成核心推理与评测，不依赖付费云端 API 或学校 GPU 服务器”。当前 8 个正式实验是在 8 卡集群上跑的。建议：至少把基线与 1 项改进在本机（4 GB 显卡）完整复跑并作为“本地可行性”证据，汇报中说明集群仅用于缩短时间；否则存在被扣分风险。本 README 的 §2、§8.2 已给出完整本地路径。
 
-Slurm 多卡示例：
+### P6（工程）Windows 下 `run_parallel.sh` 不可用
 
-```bash
-CONFIG=configs/experiments/baseline.yaml \
-RUN_DIR=outputs/exp00_baseline \
-NUM_SHARDS=4 \
-sbatch scripts/slurm_multi_gpu.sbatch
-```
+脚本是 bash + 多卡逻辑（`CUDA_VISIBLE_DEVICES` 分片），Windows 需 Git Bash，且单卡无收益。单卡请串行执行 §8.2。
 
-如果集群使用 `sbatch --array`，也可以把每个分片作为一个独立任务提交，最后统一运行 `merge_shards.py`。
+### P7 其他
 
-## 9. 结果文件
+- `latency_sec` 包含 prompt 构造时间（微秒级），报告中应写明计时范围；集群日志里的 `total_time_sec` 是各分片逐题耗时之和，不等于墙钟时间。
+- `run_eval.py` 逐题 `generate`（batch=1），吞吐仅 18 tok/s；改成 batch 推理可到 139 tok/s，属于“方向 E”的合法素材，但必须同机、同题、同计时范围对照，并同时报告准确率。
+- `docs/` 下协议与模板需要与最终报告对齐；`CONTRIBUTIONS.md` 的 commit hash 列待填。
+- `outputs/` 已被 gitignore，逐题记录需另行打包（压缩包或 GitHub Release）提交。
 
-每次运行会生成：
+---
 
-```text
-outputs/exp00_baseline/
-├── per_question.shard-000.jsonl   # 单分片逐题记录
-├── per_question.jsonl             # 合并后的逐题记录
-├── summary.json                   # 机器可读汇总
-├── summary.md                     # 人可读汇总
-├── summary.shard-000.json         # 分片临时汇总
-└── run_meta.json                  # 配置、模型、commit、环境
-```
+## 10. 评分规则（当前冻结版本）
 
-正式实验记录表模板在 `docs/experiment_log.csv`。逐题记录至少包含：
+`ceval_eval/parsing.py` 的 `parse_answer`：
 
-- 学科、样本编号、完整题目与选项；
-- 完整输入 prompt；
-- 原始输出；
-- 提取选项、参考选项、是否正确；
-- 格式是否有效、是否截断、耗时、调用次数；
-- 异常信息（如果有）。
-
-## 10. 评分规则
-
-`ceval_eval/parsing.py` 的规则固定为：
-
-1. 只看最后一行非空文本；
+1. 只取最后一个非空行；
 2. 匹配“答案：X”“最终答案是 X”“所以选 X”或单独一行 `X`；
-3. 找不到唯一选项就记为格式无效，并计为错误；
+3. 找不到唯一选项 → 格式无效，计为错误；
 4. 不在整段推理中搜索字母，避免把中间提到的选项误当最终答案。
 
-这个规则在基线前已经冻结。所有实验共用同一份 `subset.jsonl` 和同一个解析器，不能按结果修改。
+该规则在跑基线前冻结，8 个实验共用同一解析器与同一份 `subset.jsonl`。其已知偏差见 §9 P3。
 
-## 11. 复现纪律
+---
 
-- 每次正式运行都记录 `run_meta.json` 里的 git commit；
-- 不根据结果换题、删题或改分母；
-- 失败、截断、超时、解析失败都要保留在日志里；
-- 少样本示例只能来自 `data/fewshot_examples.jsonl`，不能来自评测子集；
-- 如果要调整方法，记录调整过程，不要只报告最有利的一次；
-- 结论限定在 200 题目集上，不表述为完整 C-Eval 成绩；
-- 使用 AI 编程辅助时，在报告中说明用途，成员仍需能解释代码和评分规则。
+## 11. 结果文件与字段
 
-## 12. 数据与模型来源
+```text
+outputs/<run>/
+├── per_question.shard-000.jsonl   # 逐题明细（分片）
+├── per_question.jsonl             # 合并后逐题明细
+├── summary.json / summary.md      # 总览 + 分科 + 分类别
+├── summary.shard-000.json
+└── run_meta.json                  # 配置、模型、git commit、包版本
+```
 
-- C-Eval 官方项目：https://github.com/SJTU-LIT/ceval
-- C-Eval 数据集：https://huggingface.co/datasets/ceval/ceval-exam
-- Qwen2.5-0.5B-Instruct：https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct
+逐题字段：`sample_id, subject, subject_cn, category, source_id, split, question, options, prompt, system, raw_output(s), extracted, reference, correct, format_valid, truncated, latency_sec, num_calls, output_tokens, error, shard_index, num_shards`。
 
-C-Eval 数据集遵循 CC BY-NC-SA 4.0；模型使用条件以官方模型卡为准。代码与数据来源需在最终报告中标注。
+汇总指标：`n, correct, accuracy, format_valid_rate, truncation_rate, errors, total_latency_sec, avg_latency_sec, num_calls, avg_calls_per_question, output_tokens, avg_output_tokens`，另有 `per_subject`、`per_category`、`error_types`。
+
+---
+
+## 12. 统计与结论口径
+
+- 200 题整体准确率标准误约 **±3.3 pp**；**单科 25 题约 ±10 pp**，分科只能做趋势描述。
+- 因此 1–2 pp 的差异在噪声内。判断改进是否成立：用逐题记录做**配对检验**（McNemar，`per_question.jsonl` 可直接算改对/改错），或跑 2–3 个 seed 报均值与波动（`base.yaml` 的 `seed` 会 `+ shard_index`）。
+- 同时报告准确率、格式有效率、截断率、调用次数、总耗时、输出 token，回答“收益是否值得开销”。
+- 结论限定在「本组自选 200 题子集」，不得表述为完整 C-Eval 成绩；预训练污染风险只需讨论，不必自行检测。
+- 负结果不扣分；没有受控对照、评分规则不一致、无法复现会实质扣分。
+
+---
+
+## 13. 提交物对照（课题第七节）
+
+| 要求 | 位置 / 状态 |
+|---|---|
+| 完整代码 + 依赖版本 | 仓库 + `requirements.txt` + `run_meta.json` |
+| README（模型/数据/硬件/基线/改进/评分命令） | 本文件 §5–§8 |
+| 来源标注（模型/数据/代码） | §14 |
+| 子集清单 + 抽样脚本 + 种子 + 校验值 + 提示模板 + 生成配置 | `data/subset.jsonl`、`scripts/make_subset.py`、`data/subset_manifest.json`（**哈希待修，见 P1**）、`data/model_manifest.json`、`prompts.py`、`configs/*.yaml` |
+| 实验记录表 | `docs/experiment_log.csv`（8 个实验已填） |
+| 逐题记录 | `outputs/*/per_question.jsonl`（gitignore，需另行打包） |
+| 结果分析（≥5 个错误案例、改对变错、负结果、局限） | `docs/error_cases.md`、`docs/analysis_template.md`、`outputs/final_report.md`（本地） |
+| 分工与交叉复现 | `CONTRIBUTIONS.md`、`docs/cross_reproduction.md` |
+| 10 分钟汇报 | `docs/presentation_outline.md` |
+
+---
+
+## 14. 排错
+
+| 现象 | 处理 |
+|---|---|
+| `Subset SHA256 does not match manifest` | §9 P1，哈希与文件不一致 |
+| `OSError: … xet-bridge-us … Read timed out` | HF 直连不可用，走 §6 的 ModelScope；或 `HF_ENDPOINT=https://hf-mirror.com` + `HF_HUB_DISABLE_XET=1` |
+| `OSError: Error no file named … model.safetensors` | 权重没下完（应为 988,097,824 B） |
+| `CUDA out of memory` | 0.5B 峰值仅 1.04 GB，正常不触发；换大模型需降 `max_new_tokens` 并保持 batch=1 |
+| `Sliding Window Attention … sdpa` 警告 | Qwen2.5 + fp16 + sdpa 的已知提示，可忽略 |
+| 首条推理 8 s | CUDA 上下文/算子初始化，之后稳定在约 18 tok/s |
+| `No summary.json files found` | 忘了对单进程 run 执行 `merge_shards.py` |
+| `Existing run uses a different subset hash` | 复用 run 目录但子集变了；换目录或 `--overwrite` |
+| 大量 `extracted = None` | §9 P3 的解析口径问题，先确认是不是“答案在第一行 + 后接解析”的输出形态 |
+
+---
+
+## 15. 来源、许可与学术规范
+
+- C-Eval 官方项目：<https://github.com/SJTU-LIT/ceval>；数据集：<https://huggingface.co/datasets/ceval/ceval-exam>（CC BY-NC-SA 4.0），固定 revision `617524a00b307ff6f9933702f724131fe12ca7ce`。
+- Qwen2.5-0.5B-Instruct：<https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct>，使用条件以官方模型卡为准。
+- 评测框架为自写（`ceval_eval/`），采用生成式作答，没有使用 C-Eval 官方 `evaluate.py` 的选项似然打分；协议差异已在 §3、§10 说明。
+- 每个正式实验在 `run_meta.json` 记录 `git commit`；数据、评分规则、提示模板在跑基线前冻结。
+- **AI 编程辅助说明**：脚手架、文档与实验脚本在 AI 辅助下完成；使用者必须能解释数据读取、提示构造、解析规则、指标计算与实验设计，并在报告中如实说明辅助范围。
+
+---
+
+## 16. 接手者的最短路径
+
+1. 读 §1.2 待办、§9（P1 阻塞、P2/P3 影响结论）。
+2. 处理 P1：找回或重建集群实际使用的子集，使 `check_subset.py` 通过；若重建则必须重跑全部实验。
+3. 装环境（§5）、按 §6 拿模型并核对 SHA256、跑 §7 冒烟。
+4. 跑 §8.2 的本机基线，确认与所用子集对应的报告数字一致（逐题 `extracted` 相同即通过）。
+5. 写报告时按 §9 P2/P3/P4 改写“严格提示收益最大”“投票单调提升”两条结论的口径，并补 McNemar 配对检验（§12）。
+6. 按 §13 补齐材料：逐题记录打包、贡献表 commit hash、错误案例与局限。
