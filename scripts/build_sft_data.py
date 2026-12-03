@@ -27,7 +27,11 @@ def main() -> None:
             completion = record["answer"]
         else:
             prompt = build_cot_prompt(record)
-            completion = f"答案：{record['answer']}"
+            explanation = str(record.get("explanation", "")).strip()
+            if explanation:
+                completion = f"解析：{explanation}\n答案：{record['answer']}"
+            else:
+                completion = f"答案：{record['answer']}"
         output.append(
             {
                 "sample_id": record["sample_id"],

@@ -1,0 +1,19 @@
+extends: ../base.yaml
+
+experiment:
+  id: cot
+  owner: shared
+  description: "Chain-of-thought prompt with final answer on the last line."
+
+prompt:
+  template: cot
+
+method:
+  name: single
+
+generation:
+  do_sample: false
+  max_new_tokens: 128
+
+output:
+  run_dir: null
