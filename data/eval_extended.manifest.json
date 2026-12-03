@@ -1,0 +1,47 @@
+{
+  "output": "/work/2026/guotianhang/ceval-small-llm/data/eval_extended.jsonl",
+  "threshold": 0.7,
+  "total": 333,
+  "subjects": {
+    "college_economics": {
+      "val_total": 55,
+      "kept": 55,
+      "dropped_overlap": 0
+    },
+    "accountant": {
+      "val_total": 49,
+      "kept": 49,
+      "dropped_overlap": 0
+    },
+    "college_programming": {
+      "val_total": 37,
+      "kept": 37,
+      "dropped_overlap": 0
+    },
+    "electrical_engineer": {
+      "val_total": 37,
+      "kept": 37,
+      "dropped_overlap": 0
+    },
+    "art_studies": {
+      "val_total": 33,
+      "kept": 33,
+      "dropped_overlap": 0
+    },
+    "teacher_qualification": {
+      "val_total": 44,
+      "kept": 44,
+      "dropped_overlap": 0
+    },
+    "environmental_impact_assessment_engineer": {
+      "val_total": 31,
+      "kept": 31,
+      "dropped_overlap": 0
+    },
+    "civil_servant": {
+      "val_total": 47,
+      "kept": 47,
+      "dropped_overlap": 0
+    }
+  }
+}

@@ -17,3 +17,4 @@ models/
 slurm-*.out
 *.log
 .DS_Store
+data/star/

@@ -16,6 +16,7 @@ from ceval_eval.evaluator import run_evaluation  # noqa: E402
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run one C-Eval experiment.")
     parser.add_argument("--config", required=True)
+    parser.add_argument("--subset", default=None, help="Override data.subset_path")
     parser.add_argument("--run-dir", default=None)
     parser.add_argument("--shard-index", type=int, default=None)
     parser.add_argument("--num-shards", type=int, default=None)
@@ -34,6 +35,8 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     config = load_config(args.config)
+    if args.subset:
+        config.setdefault("data", {})["subset_path"] = args.subset
     if args.model_path:
         config.setdefault("model", {})["local_path"] = args.model_path
     if args.adapter_path:
