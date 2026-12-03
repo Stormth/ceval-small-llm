@@ -7,6 +7,8 @@ venv/
 .cache/
 outputs/*
 !outputs/.gitkeep
+data/synthetic*/
+data/rag*/
 models/
 *.safetensors
 *.bin

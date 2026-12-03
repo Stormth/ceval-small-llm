@@ -230,6 +230,7 @@ def run_evaluation(
     limit: int | None = None,
     mock: bool | None = None,
     overwrite: bool = False,
+    subject: str | None = None,
 ) -> dict[str, Any]:
     experiment_id = _experiment_id(config)
     if mock is not None:
@@ -251,6 +252,8 @@ def run_evaluation(
 
     subset_path = resolve_path(get(config, "data.subset_path", "data/subset.jsonl"))
     records = read_jsonl(subset_path)
+    if subject:
+        records = [record for record in records if record.get("subject") == subject]
     if limit is not None:
         records = records[: int(limit)]
     records = records[shard_index::num_shards]

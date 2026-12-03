@@ -23,6 +23,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--mock", action="store_true", help="Use deterministic mock backend")
     parser.add_argument("--overwrite", action="store_true", help="Overwrite this shard's output")
     parser.add_argument("--model-path", default=None, help="Local model directory")
+    parser.add_argument("--adapter-path", default=None, help="LoRA adapter directory")
+    parser.add_argument("--subject", default=None, help="Only evaluate one subject")
     parser.add_argument("--cache-dir", default=None, help="Hugging Face cache directory")
     parser.add_argument("--device", default=None, help="auto, cpu, cuda, cuda:0, ...")
     parser.add_argument("--offline", action="store_true", help="Do not access Hugging Face")
@@ -34,6 +36,8 @@ def main() -> None:
     config = load_config(args.config)
     if args.model_path:
         config.setdefault("model", {})["local_path"] = args.model_path
+    if args.adapter_path:
+        config.setdefault("model", {})["adapter_path"] = args.adapter_path
     if args.cache_dir:
         config.setdefault("model", {})["cache_dir"] = args.cache_dir
     if args.device:
@@ -48,6 +52,7 @@ def main() -> None:
         limit=args.limit,
         mock=args.mock or None,
         overwrite=args.overwrite,
+        subject=args.subject,
     )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 

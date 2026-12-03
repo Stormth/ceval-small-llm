@@ -105,7 +105,12 @@ class HFModelRunner:
         if self.tokenizer.pad_token_id is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
 
+        self.adapter_path = model_cfg.get("adapter_path")
         self.model = AutoModelForCausalLM.from_pretrained(self.model_name, **model_kwargs)
+        if self.adapter_path:
+            from peft import PeftModel
+
+            self.model = PeftModel.from_pretrained(self.model, self.adapter_path)
         self.model.to(self.device)
         self.model.eval()
 
@@ -162,8 +167,9 @@ class HFModelRunner:
         attention_mask = inputs["attention_mask"].to(self.device)
         input_len = input_ids.shape[1]
 
+        max_new_tokens = int(gen_cfg.get("max_new_tokens", self.max_new_tokens))
         generation_kwargs: dict[str, Any] = {
-            "max_new_tokens": self.max_new_tokens,
+            "max_new_tokens": max_new_tokens,
             "do_sample": do_sample,
             "num_return_sequences": num_return_sequences,
             "pad_token_id": self.tokenizer.pad_token_id,
@@ -206,6 +212,7 @@ class HFModelRunner:
         return {
             "backend": "transformers",
             "model": self.model_name,
+            "adapter": getattr(self, "adapter_path", None),
             "revision": self.revision,
             "device": self.device,
             "dtype": str(self.dtype),

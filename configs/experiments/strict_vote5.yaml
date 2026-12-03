@@ -1,0 +1,23 @@
+extends: ../base.yaml
+
+experiment:
+  id: strict_vote5
+  owner: shared
+  description: "Strict single-letter prompt + 5 sampled answers with majority vote."
+
+prompt:
+  template: strict
+
+method:
+  name: self_consistency
+  num_samples: 5
+  temperature: 0.7
+
+generation:
+  do_sample: true
+  temperature: 0.7
+  top_p: 1.0
+  max_new_tokens: 32
+
+output:
+  run_dir: null
