@@ -1,0 +1,63 @@
+=== overall ===
+total=200 correct=22 accuracy=11.0%
+format_valid=65 (32.5%)  invalid=135  truncated=55 (27.5%)
+accuracy among valid = 22/65 = 33.8%
+truncated and invalid = 54/55
+truncated but still valid = 1
+accuracy if truncated were excluded = 22/145 = 15.2%
+
+=== parsed letters ===
+extracted (valid only): {'D': 23, 'A': 13, 'C': 14, 'B': 15}
+reference (valid only): {'D': 11, 'A': 19, 'B': 19, 'C': 16}
+reference (all):        {'D': 46, 'C': 53, 'B': 52, 'A': 49}
+
+=== where the loss comes from ===
+invalid rows that contain an answer-like pattern anywhere: 8/135
+rows with any answer-like pattern anywhere: 61/200
+approximate rescore by taking the last pattern anywhere: acc=9.5%
+
+--- invalid, not truncated ---
+[accountant:val:1] ref=C extracted=None trunc=False tokens=9
+  ...C. 紧缩与集中战略
+[accountant:val:2] ref=D extracted=None trunc=False tokens=27
+  ...根据我国《印花税暂行条例》的规定，合同的当事人是印花税的纳税人。因此，选项 D 是正确的。
+[accountant:val:4] ref=C extracted=None trunc=False tokens=31
+  ...C. 是一次性的工作 |  | 解析：战略管理是一个持续改进和优化的过程，而不是一次性的完成。因此，选项C是错误的表述。
+[accountant:val:6] ref=C extracted=None trunc=False tokens=56
+  ...B. 乙汽车制造企业开始将其原在国内生产销售的小型客车出口到南美地区。 |  | 解释：选项 B 属于多元化战略，因为该企业在原有业务的基础上，将产品扩展至新的市场区域，以提高其市场覆盖范围和竞争力。
+[accountant:val:8] ref=B extracted=None trunc=False tokens=17
+  ...C. 审计报告应当具有标题，统一规范为“审计报告”。
+[accountant:val:11] ref=D extracted=None trunc=False tokens=58
+  ...在选项中，只有选项 D 是正确的。选项 A、B 和 C 都是正确的程序，但它们都涉及了对会计分录和其他调整的核对，而不是对整体会计分录和其他调整的核对。因此，选项 D 是不恰当的。
+
+--- truncated ---
+[accountant:val:7] ref=C extracted=None trunc=True tokens=128
+  ...我们需要计算该企业在2016年的土地面积和相应的土地使用税金额。 |  | - 厂区内托儿所占地0.1万平方米，无偿提供给公安局使用，不计入土地面积。 | - 厂区内绿化用地0.4万平方米，这部分土地属于厂区内的公共绿地，不需要缴纳土地使用税。 | - 购买一块土地使用权（非耕地）用于厂房扩建，占地面积为2.4万平方米，需要缴纳土地使用税。 |  | 根据城镇土地使用税的规定，每平方米年税额为10元，因此： |  | - 厂区托儿所占地
+[accountant:val:14] ref=D extracted=None trunc=True tokens=128
+  ...于在境内销售服务或不动产的是： |  | **选项 C：** 境外单位向境内单位销售在境外的不动产。 |  | - **选项 A：** 境外单位为境内单位提供境外矿山勘探服务，不属于在境内销售服务或不动产。 | - **选项 B：** 境外单位向境内单位出租境外的厂房，不属于在境内销售服务或不动产。 | - **选项 D：** 境外单位在境内向境内单位提供运输服务，不属于在境内销售服务或不动产。 |  | 因此，正确答案是 **选项 C
+[accountant:val:19] ref=C extracted=None trunc=True tokens=128
+  ...根据《中华人民共和国合伙企业法》的规定，选项 A 是正确的。新入伙的有限合伙人对入伙前有限合伙企业的债务，以其认缴的出资额为限承担责任；选项 B 错误，作为有限合伙人的自然人，有限合伙企业存续期间丧失民事行为能力的，该有限合伙人当然退伙；选项 C 错误，退伙后的有限合伙人对基于其退伙前的原因发生的有限合伙企业的债务，以其退伙时从有限合伙企业中取回的财产为限承担责任；选项 D 错误，退伙后的有限合伙人对基于其退
+[accountant:val:25] ref=C extracted=None trunc=True tokens=128
+  ...为了回答这个问题，我们需要仔细分析每个选项，并找出一个理解错误的答案。 |  | A. 企业欲将评估价为100万元的闲置房产对外销售，另有意向向W公司投资100万元，企业与W公司协商，以此房产直接投资入股，共担风险。这属于利用免税的税收筹划方法。 | - 这个说法是正确的。通过将闲置房产出售并将其投资于W公司，企业可以享受一定的税收优惠，从而实现税负转嫁和风险转移。 |  | B. 某企业产品价值较大，销售回款周期较长，一般情况下都要在
+[accountant:val:30] ref=D extracted=None trunc=True tokens=128
+  ...券法律制度的规定，下列关于上市公司收购的表述，正确的是： |  | **A. 采用要约方式收购上市公司股份的，其预定收购的股份比例不得低于该上市公司已发行股份的30%** |  | **B. 要约收购期间，收购人不得撤销收购要约，也不得变更收购要约** |  | **C. 收购人对同一种类股票的要约价格不得低于要约收购提示性公告日前12个月内收购人取得该种股票所支付的最高价格** |  | **D. 要约收购期间，被收购公司董事不得辞职
+
+--- valid but wrong ---
+[accountant:val:10] ref=A extracted=D trunc=False tokens=59
+  ...答案是D。根据中国注册会计师职业道德守则的规定，选项D属于允许的商业关系，即会计师事务所和客户之间存在直接交易或者合作的情况。而其他选项如选项A、B、C都涉及到违反职业道德规范的行为，因此不属于禁止的商业关系。
+[accountant:val:12] ref=B extracted=D trunc=False tokens=12
+  ...答案是D，坚定行为与合作行为的组合。
+[accountant:val:23] ref=D extracted=A trunc=False tokens=27
+  ...增值税属于中央固定收入，选项 A 正确。其他选项不属于中央固定收入。因此，本题答案选 A。
+[accountant:val:28] ref=B extracted=D trunc=False tokens=10
+  ...答案是 D，9.50%。
+[accountant:val:40] ref=D extracted=C trunc=False tokens=14
+  ...答案是C，参与或影响企业战略决策与实施过程。
+
+--- valid and correct ---
+[accountant:val:0] ref=D extracted=D trunc=False tokens=55
+  ...答案是D。根据《中华人民共和国税收征收管理法》第14条的规定，税务机关依照法律、行政法规规定的职责范围和权限，有权按照规定程序依法征税；不得任意减免或者不予缴纳税款。因此，选项D错误。
+[art_studies:val:6] ref=A extracted=A trunc=False tokens=8
+  ...答案：A. 易俗社
+[art_studies:val:10] ref=C extracted=C trunc=False tokens=10
+  ...答案是C，乔治·巴兰钦。

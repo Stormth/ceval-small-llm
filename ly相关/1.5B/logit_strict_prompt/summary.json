@@ -1,0 +1,54 @@
+{
+  "method": "logit_argmax",
+  "template": "strict",
+  "model": "models/Qwen2.5-1.5B-Instruct",
+  "n": 200,
+  "correct": 120,
+  "accuracy": 0.6,
+  "format_valid_rate": 1.0,
+  "truncation_rate": 0.0,
+  "avg_latency_sec": 0.05087227950014494,
+  "total_latency_sec": 11.156657299998187,
+  "per_subject": {
+    "accountant": {
+      "n": 25,
+      "correct": 15,
+      "accuracy": 0.6
+    },
+    "art_studies": {
+      "n": 25,
+      "correct": 13,
+      "accuracy": 0.52
+    },
+    "civil_servant": {
+      "n": 25,
+      "correct": 15,
+      "accuracy": 0.6
+    },
+    "college_economics": {
+      "n": 25,
+      "correct": 13,
+      "accuracy": 0.52
+    },
+    "college_programming": {
+      "n": 25,
+      "correct": 15,
+      "accuracy": 0.6
+    },
+    "electrical_engineer": {
+      "n": 25,
+      "correct": 11,
+      "accuracy": 0.44
+    },
+    "environmental_impact_assessment_engineer": {
+      "n": 25,
+      "correct": 18,
+      "accuracy": 0.72
+    },
+    "teacher_qualification": {
+      "n": 25,
+      "correct": 20,
+      "accuracy": 0.8
+    }
+  }
+}

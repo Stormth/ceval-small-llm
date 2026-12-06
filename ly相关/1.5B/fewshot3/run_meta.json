@@ -1,0 +1,77 @@
+{
+  "experiment_id": "exp02_fewshot3",
+  "config_path": "C:\\Users\\ly\\Desktop\\临时\\ceval-small-llm\\configs\\base.yaml",
+  "config": {
+    "project_name": "ceval-small-llm",
+    "seed": 42,
+    "model": {
+      "name_or_path": "Qwen/Qwen2.5-0.5B-Instruct",
+      "local_path": "models/Qwen2.5-1.5B-Instruct",
+      "revision": null,
+      "cache_dir": null,
+      "trust_remote_code": false,
+      "torch_dtype": "auto",
+      "device": "cuda",
+      "local_files_only": true,
+      "low_cpu_mem_usage": false,
+      "attn_implementation": null
+    },
+    "data": {
+      "subset_path": "data/subset.jsonl",
+      "fewshot_path": "data/fewshot_examples.jsonl"
+    },
+    "prompt": {
+      "template": "fewshot",
+      "system": "你是一个严谨的中文考试答题助手。",
+      "num_examples": 3
+    },
+    "method": {
+      "name": "single"
+    },
+    "generation": {
+      "max_new_tokens": 128,
+      "do_sample": false,
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "repetition_penalty": null
+    },
+    "runtime": {
+      "shard_index": 0,
+      "num_shards": 1,
+      "log_every": 10,
+      "mock": false
+    },
+    "output": {
+      "run_dir": null
+    },
+    "_config_path": "C:\\Users\\ly\\Desktop\\临时\\ceval-small-llm\\configs\\base.yaml",
+    "experiment": {
+      "id": "exp02_fewshot3",
+      "owner": "member-B",
+      "description": "Only add 3 dev-set examples per subject; examples are outside the evaluation subset."
+    }
+  },
+  "subset_path": "data/subset.jsonl",
+  "subset_sha256": "e3b946cec2379cad8349a5f0628648a81574e95c54d5b5e972fcf41739e709ae",
+  "num_shards": 1,
+  "created_at": "2026-12-02T01:46:52.139538+00:00",
+  "git_commit": "c26d528a51a0bca16809d15f9860bb8e364fa3f0",
+  "model": {
+    "backend": "transformers",
+    "model": "models/Qwen2.5-1.5B-Instruct",
+    "revision": null,
+    "device": "cuda",
+    "dtype": "torch.float16",
+    "torch": "2.14.0+cu130",
+    "transformers": "4.57.6",
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "cuda_device_name": "NVIDIA GeForce RTX 5060 Laptop GPU"
+  },
+  "packages": {
+    "torch": "2.14.0+cu130",
+    "transformers": "4.57.6",
+    "safetensors": "0.8.0",
+    "numpy": "2.2.6"
+  }
+}

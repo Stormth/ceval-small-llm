@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型接口与运行方式</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --paper: #ffffff;
+    --ink: #1f2933;
+    --muted: #52606d;
+    --line: #d5dde5;
+    --accent: #2b6cb0;
+    --accent-soft: #eef6ff;
+    --code-bg: #101a24;
+    --code-fg: #d9e3ec;
+    --mono: "Cascadia Code", Consolas, "Courier New", monospace;
+    --sans: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.75;
+    padding: 0 18px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 34px 0 60px; }
+  h1 { font-size: 1.7rem; margin: 0 0 6px; letter-spacing: .01em; }
+  .sub { color: var(--muted); margin: 0 0 26px; font-size: .92rem; }
+  h2 { font-size: 1.08rem; margin: 38px 0 10px; }
+  h2::before { content: ""; display: inline-block; width: 4px; height: 15px; background: var(--accent); margin-right: 9px; vertical-align: -2px; }
+  p { margin: 0 0 10px; max-width: 70em; }
+  code { font-family: var(--mono); font-size: .88em; background: #e8edf2; padding: 1px 5px; border-radius: 3px; }
+  .figure { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-x: auto; }
+  .figure svg { display: block; width: 100%; min-width: 1060px; height: auto; }
+  .fig text { font-family: var(--sans); }
+  .fig .box { fill: #fff; stroke: #cbd5e1; stroke-width: 1.2; }
+  .fig .accent { fill: #f2f8ff; stroke: #2b6cb0; stroke-width: 1.3; }
+  .fig .config { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.1; }
+  .fig .t { font-size: 11px; font-weight: 600; fill: #1f2933; }
+  .fig .l { font-size: 9.5px; fill: #52606d; }
+  .fig .m { font-family: var(--mono); font-size: 8.8px; fill: #334155; }
+  .fig .stage { font-size: 11px; font-weight: 600; fill: #2b6cb0; }
+  .fig .note { font-size: 10px; fill: #64748b; }
+  .fig .arrow { stroke: #64748b; stroke-width: 1.2; fill: none; }
+  .fig .dash { stroke-dasharray: 4 3; }
+  table { width: 100%; border-collapse: collapse; background: var(--paper); font-size: .85rem; margin: 10px 0 4px; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #eef2f6; font-weight: 600; white-space: nowrap; }
+  td code { white-space: nowrap; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+  .card h3 { margin: 0 0 6px; font-size: .92rem; }
+  .card ul { margin: 0; padding-left: 18px; font-size: .84rem; color: var(--muted); }
+  .card li { margin: 3px 0; }
+  pre { margin: 10px 0 4px; background: var(--code-bg); color: var(--code-fg); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-family: var(--mono); font-size: .8rem; line-height: 1.65; }
+  pre .c { color: #8ba3b6; }
+  .warn { background: #fff8e6; border: 1px solid #f0c36d; border-radius: 8px; padding: 10px 14px; font-size: .85rem; }
+  .warn strong { color: #8a5a00; }
+  .foot { margin-top: 34px; color: var(--muted); font-size: .78rem; border-top: 1px solid var(--line); padding-top: 12px; }
+  @media (max-width: 760px) {
+    .cols { grid-template-columns: 1fr; }
+    body { padding: 0 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>模型接口与运行方式</h1>
+  <p class="sub">从 Hugging Face 权重，到 HFModelRunner，再到 run_eval 的完整调用链。实线是数据流，虚线是参数或对象依赖。</p>
+
+  <div class="figure">
+    <svg class="fig" viewBox="0 0 1180 720" role="img" aria-label="模型加载、HFModelRunner 调用链、评测封装和配置层的流程图">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+        </marker>
+        <marker id="arrAcc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#2b6cb0"></path>
+        </marker>
+      </defs>
+
+      <!-- 配置层 -->
+      <rect x="20" y="40" width="180" height="600" rx="9" class="config"></rect>
+      <text x="34" y="62" class="t">配置层 YAML / CLI</text>
+      <rect x="32" y="76" width="156" height="150" rx="6" class="box"></rect>
+      <text x="42" y="96" class="t">configs/</text>
+      <text x="42" y="116" class="l">base.yaml</text>
+      <text x="42" y="134" class="l">experiments/*.yaml</text>
+      <text x="42" y="152" class="l">ablations/*.yaml</text>
+      <text x="42" y="170" class="l">extends 深合并</text>
+      <line x1="110" y1="226" x2="110" y2="242" class="arrow" marker-end="url(#arr)"></line>
+      <rect x="32" y="244" width="156" height="50" rx="6" class="box"></rect>
+      <text x="50" y="274" class="t">load_config()</text>
+      <line x1="110" y1="294" x2="110" y2="304" class="arrow" marker-end="url(#arr)"></line>
+      <rect x="32" y="306" width="156" height="50" rx="6" class="accent"></rect>
+      <text x="58" y="336" class="t">dict config</text>
+      <rect x="32" y="370" width="156" height="140" rx="6" class="box"></rect>
+      <text x="42" y="390" class="t">参数键</text>
+      <text x="42" y="410" class="l">model.*</text>
+      <text x="42" y="428" class="l">prompt.*</text>
+      <text x="42" y="446" class="l">generation.*</text>
+      <text x="42" y="464" class="l">method.*</text>
+      <text x="42" y="482" class="l">runtime.*</text>
+      <rect x="32" y="524" width="156" height="96" rx="6" class="box"></rect>
+      <text x="42" y="544" class="t">CLI 覆盖</text>
+      <text x="42" y="562" class="l">--model-path</text>
+      <text x="42" y="578" class="l">--device / --offline</text>
+      <text x="42" y="594" class="l">--limit / --run-dir</text>
+      <text x="42" y="610" class="l">--overwrite</text>
+
+      <line x1="200" y1="110" x2="228" y2="110" class="arrow dash" marker-end="url(#arr)"></line>
+      <line x1="200" y1="315" x2="228" y2="315" class="arrow dash" marker-end="url(#arr)"></line>
+
+      <!-- 1 加载 -->
+      <text x="230" y="32" class="stage">1. 加载模型（模型文件 + 配置）</text>
+      <rect x="230" y="50" width="260" height="90" rx="7" class="box"></rect>
+      <text x="242" y="70" class="t">models/Qwen2.5-1.5B-Instruct</text>
+      <text x="242" y="88" class="l">config.json</text>
+      <text x="242" y="104" class="l">tokenizer.json / merges.txt</text>
+      <text x="242" y="120" class="l">model.safetensors</text>
+      <text x="242" y="136" class="l">generation_config.json</text>
+
+      <line x1="490" y1="95" x2="528" y2="95" class="arrow" marker-end="url(#arr)"></line>
+
+      <rect x="530" y="50" width="280" height="90" rx="7" class="accent"></rect>
+      <text x="542" y="70" class="t">transformers 加载</text>
+      <text x="542" y="88" class="m">AutoTokenizer.from_pretrained(path)</text>
+      <text x="542" y="104" class="m">AutoModelForCausalLM.from_pretrained(</text>
+      <text x="554" y="118" class="m">path, dtype=float16, local_files_only=True)</text>
+      <text x="542" y="134" class="l">torch_dtype 由 model.* 配置</text>
+
+      <line x1="810" y1="95" x2="848" y2="95" class="arrow" marker-end="url(#arr)"></line>
+
+      <rect x="850" y="50" width="290" height="90" rx="7" class="box"></rect>
+      <text x="862" y="70" class="t">tokenizer + model 对象</text>
+      <text x="862" y="88" class="l">tokenizer：文本 ↔ token id</text>
+      <text x="862" y="104" class="l">model：forward + generate</text>
+      <text x="862" y="120" class="l">model.to(“cuda”).eval()</text>
+      <text x="862" y="136" class="l">生成参数不在这里，由 config 传入</text>
+
+      <line x1="995" y1="140" x2="995" y2="188" class="arrow dash" marker-end="url(#arr)"></line>
+      <text x="1002" y="174" class="note">提供 tokenizer / model</text>
+
+      <!-- 2 runner 内部 -->
+      <text x="230" y="181" class="stage">2. HFModelRunner.generate() 内部（每题调用一次）</text>
+      <rect x="230" y="190" width="930" height="160" rx="9" class="accent"></rect>
+
+      <rect x="245" y="215" width="170" height="100" rx="6" class="box"></rect>
+      <text x="255" y="233" class="t">提示词</text>
+      <text x="255" y="251" class="l">baseline / strict</text>
+      <text x="255" y="267" class="l">fewshot / cot</text>
+      <text x="255" y="283" class="l">system + 题干 + 选项</text>
+      <text x="255" y="299" class="l">以“答案：”结尾</text>
+
+      <line x1="415" y1="265" x2="433" y2="265" class="arrow" marker-end="url(#arr)"></line>
+
+      <rect x="435" y="215" width="180" height="100" rx="6" class="box"></rect>
+      <text x="445" y="233" class="t">apply_chat_template</text>
+      <text x="445" y="251" class="l">messages = [system, user]</text>
+      <text x="445" y="267" class="l">add_generation_prompt=True</text>
+      <text x="445" y="283" class="l">得到 Qwen 的对话格式</text>
+
+      <line x1="615" y1="265" x2="633" y2="265" class="arrow" marker-end="url(#arr)"></line>
+
+      <rect x="635" y="215" width="150" height="100" rx="6" class="box"></rect>
+      <text x="645" y="233" class="t">tokenizer()</text>
+      <text x="645" y="251" class="l">padding=True</text>
+      <text x="645" y="267" class="m">input_ids</text>
+      <text x="645" y="283" class="m">attention_mask</text>
+
+      <line x1="785" y1="265" x2="803" y2="265" class="arrow" marker-end="url(#arr)"></line>
+
+      <rect x="805" y="215" width="210" height="100" rx="6" class="box"></rect>
+      <text x="815" y="233" class="t">model.generate()</text>
+      <text x="815" y="251" class="m">max_new_tokens=128</text>
+      <text x="815" y="265" class="m">do_sample=False</text>
+      <text x="815" y="279" class="m">temperature / top_p</text>
+      <text x="815" y="293" class="m">num_return_sequences=1</text>
+      <text x="815" y="307" class="m">pad_token_id / eos_token_id</text>
+
+      <line x1="1015" y1="265" x2="1033" y2="265" class="arrow" marker-end="url(#arr)"></line>
+
+      <rect x="1035" y="215" width="120" height="100" rx="6" class="box"></rect>
+      <text x="1045" y="233" class="t">decode()</text>
+      <text x="1045" y="251" class="l">只取新 token</text>
+      <text x="1045" y="267" class="l">去掉 EOS / pad</text>
+      <text x="1045" y="283" class="l">标记 truncated</text>
+
+      <!-- 3 评测 -->
+      <text x="230" y="382" class="stage">3. 评测封装与输出</text>
+      <line x1="530" y1="390" x2="530" y2="352" class="arrow" marker-end="url(#arr)"></line>
+      <text x="540" y="374" class="note">调用 generate()</text>
+
+      <rect x="230" y="390" width="600" height="110" rx="7" class="box"></rect>
+      <text x="242" y="410" class="t">evaluator.py：逐题循环</text>
+      <text x="242" y="430" class="l">single：每题 1 次调用</text>
+      <text x="242" y="448" class="l">self_consistency：采样 N 次，多数投票</text>
+      <text x="242" y="466" class="l">self_check：作答 + 复核共 2 次调用</text>
+      <text x="242" y="484" class="l">按 sample_id 记录，支持断点续跑</text>
+
+      <line x1="830" y1="445" x2="858" y2="445" class="arrow" marker-end="url(#arr)"></line>
+
+      <rect x="860" y="390" width="300" height="110" rx="7" class="box"></rect>
+      <text x="872" y="410" class="t">parse_answer + metrics</text>
+      <text x="872" y="430" class="l">只看最后一个非空行</text>
+      <text x="872" y="448" class="l">规则抽取 A / B / C / D</text>
+      <text x="872" y="466" class="l">与 answer 比较 → correct</text>
+      <text x="872" y="484" class="l">汇总 acc / valid / truncation</text>
+
+      <line x1="1010" y1="500" x2="1010" y2="548" class="arrow" marker-end="url(#arr)"></line>
+      <text x="1018" y="528" class="note">写入</text>
+
+      <rect x="230" y="550" width="930" height="90" rx="7" class="box"></rect>
+      <text x="242" y="570" class="t">outputs/&lt;run-dir&gt;/</text>
+      <text x="242" y="590" class="l">per_question.shard-000.jsonl（逐题 raw_output / extracted / correct / tokens / latency）</text>
+      <text x="242" y="608" class="l">summary.shard-000.md · summary.shard-000.json · run_meta.json（模型、GPU、版本、子集哈希）</text>
+
+      <rect x="230" y="655" width="930" height="38" rx="7" fill="#fff8e6" stroke="#f0c36d"></rect>
+      <text x="242" y="679" class="note">GGUF 7B 不走这条链：它由 llama.cpp / llama-server 暴露 HTTP 接口，接入评测需要另写 runner。</text>
+    </svg>
+  </div>
+
+  <h2>哪些文件读 YAML</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>真正解析 YAML 的只有一个</h3>
+      <ul>
+        <li><code>ceval_eval/config.py</code>：<code>yaml.safe_load</code> + 递归 <code>extends</code> 合并</li>
+        <li>其余脚本都是调用 <code>load_config()</code></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>调用方</h3>
+      <ul>
+        <li><code>scripts/run_eval.py</code>：实验主入口</li>
+        <li><code>scripts/make_subset.py</code>：读 <code>configs/subset.yaml</code></li>
+        <li><code>scripts/merge_shards.py</code>：读 <code>--config</code> 或 run_meta 里的配置</li>
+        <li><code>tests/test_configs.py</code>：校验所有实验/消融配置</li>
+        <li><code>scripts/run_parallel.sh</code>：只把路径传给 run_eval，不解析</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>模型提供了哪些接口</h2>
+  <table>
+    <thead><tr><th>层</th><th>接口</th><th>作用</th><th>关键参数</th></tr></thead>
+    <tbody>
+      <tr><td>加载</td><td><code>AutoTokenizer.from_pretrained</code></td><td>词表、chat template</td><td><code>local_files_only</code></td></tr>
+      <tr><td>加载</td><td><code>AutoModelForCausalLM.from_pretrained</code></td><td>读 safetensors，建模型</td><td><code>dtype</code>、<code>local_files_only</code></td></tr>
+      <tr><td>模型对象</td><td><code>tokenizer.apply_chat_template</code></td><td>把 messages 变成 Qwen 对话文本</td><td><code>add_generation_prompt</code></td></tr>
+      <tr><td>模型对象</td><td><code>tokenizer(text)</code></td><td>文本转 token id</td><td><code>padding</code>、<code>return_tensors</code></td></tr>
+      <tr><td>模型对象</td><td><code>model.generate</code></td><td>自回归生成</td><td><code>max_new_tokens</code>、<code>do_sample</code>、<code>temperature</code>、<code>num_return_sequences</code></td></tr>
+      <tr><td>项目封装</td><td><code>HFModelRunner.generate(prompts, system, gen_cfg, N)</code></td><td>把上面四步包成一次调用</td><td><code>gen_cfg</code> 就是 YAML 的 <code>generation</code></td></tr>
+      <tr><td>评测</td><td><code>evaluator</code></td><td>single / vote / selfcheck</td><td><code>method.name</code>、<code>num_samples</code></td></tr>
+      <tr><td>CLI</td><td><code>scripts/run_eval.py</code></td><td>命令行入口</td><td><code>--config</code>、<code>--model-path</code>、<code>--device</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>参数改哪里</h2>
+  <table>
+    <thead><tr><th>想改什么</th><th>位置</th><th>示例 / 说明</th></tr></thead>
+    <tbody>
+      <tr><td>换模型</td><td>CLI <code>--model-path</code> 或 <code>model.local_path</code></td><td><code>models/Qwen2.5-1.5B-Instruct</code></td></tr>
+      <tr><td>精度</td><td><code>model.torch_dtype</code></td><td><code>auto</code> / <code>float16</code> / <code>float32</code></td></tr>
+      <tr><td>设备</td><td>CLI <code>--device</code> 或 <code>model.device</code></td><td><code>cuda</code> / <code>cpu</code> / <code>auto</code></td></tr>
+      <tr><td>提示词</td><td><code>prompt.template</code></td><td><code>baseline</code> / <code>strict</code> / <code>fewshot</code> / <code>cot</code></td></tr>
+      <tr><td>示例数量</td><td><code>prompt.num_examples</code></td><td>fewshot 用，默认 3</td></tr>
+      <tr><td>输出长度</td><td><code>generation.max_new_tokens</code></td><td>baseline 128；strict 32</td></tr>
+      <tr><td>是否采样</td><td><code>generation.do_sample</code></td><td>false = greedy</td></tr>
+      <tr><td>采样温度</td><td><code>generation.temperature</code> / <code>top_p</code></td><td>vote 系列用 0.7 / 1.0</td></tr>
+      <tr><td>投票次数</td><td><code>method.num_samples</code></td><td>1 / 3 / 5</td></tr>
+      <tr><td>输出目录</td><td>CLI <code>--run-dir</code></td><td>已存在时加 <code>--overwrite</code></td></tr>
+      <tr><td>离线</td><td>CLI <code>--offline</code></td><td>本地模型必须加</td></tr>
+    </tbody>
+  </table>
+
+  <h2>运行示例</h2>
+  <pre><span class="c"># 1.5B baseline，先跑 8 题</span>
+python scripts/run_eval.py --config configs/experiments/baseline_1p5b.yaml ^
+  --model-path models/Qwen2.5-1.5B-Instruct --offline --device cuda ^
+  --limit 8 --run-dir outputs/demo_1p5b_8
+
+<span class="c"># 完整 200 题（去掉 --limit）</span>
+python scripts/run_eval.py --config configs/experiments/baseline_1p5b.yaml ^
+  --model-path models/Qwen2.5-1.5B-Instruct --offline --device cuda ^
+  --run-dir outputs/demo_1p5b_200
+
+<span class="c"># strict 提示词</span>
+python scripts/run_eval.py --config configs/experiments/exp1_strict_prompt.yaml ^
+  --model-path models/Qwen2.5-1.5B-Instruct --offline --device cuda ^
+  --run-dir outputs/demo_strict
+
+<span class="c"># 采样 3 次投票</span>
+python scripts/run_eval.py --config configs/experiments/exp4_vote3.yaml ^
+  --model-path models/Qwen2.5-1.5B-Instruct --offline --device cuda ^
+  --run-dir outputs/demo_vote3</pre>
+
+  <div class="warn">
+    <strong>注意：</strong>GGUF 的 7B 模型不能直接喂给 <code>run_eval.py</code>。它需要 llama.cpp 的 <code>llama-server</code> 或 Ollama，通过 HTTP 调 <code>/v1/chat/completions</code>；要接进这个评测，得新增一个 HTTP runner，而不是改 YAML。
+  </div>
+
+  <div class="foot">
+    代码位置：<code>ceval_eval/model_runner.py</code>（加载与 generate）、<code>ceval_eval/evaluator.py</code>（循环与三种方法）、<code>ceval_eval/config.py</code>（YAML 合并）。
+  </div>
+</div>
+</body>
+</html>
