@@ -67,6 +67,11 @@ class MockRunner:
             "dtype": "none",
         }
 
+    def logit_choice(self, prompt: str, system: str) -> dict[str, Any]:
+        digest = hashlib.sha256(f"{system}\n{prompt}".encode("utf-8")).digest()
+        answer = "ABCD"[digest[0] % 4]
+        return {"answer": answer, "scores": {letter: 0.0 for letter in "ABCD"}}
+
 
 class HFModelRunner:
     def __init__(self, config: dict[str, Any]) -> None:
@@ -224,6 +229,46 @@ class HFModelRunner:
                 torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
             ),
         }
+
+    def _letter_ids(self) -> dict[str, list[int]]:
+        cached = getattr(self, "_letter_id_cache", None)
+        if cached is not None:
+            return cached
+        fullwidth = str.maketrans("ABCD", "ＡＢＣＤ")
+        result: dict[str, list[int]] = {}
+        for letter in "ABCD":
+            ids = set()
+            for variant in (letter, " " + letter, "　" + letter, letter.translate(fullwidth)):
+                encoded = self.tokenizer.encode(variant, add_special_tokens=False)
+                if len(encoded) == 1:
+                    ids.add(encoded[0])
+            if not ids:
+                raise RuntimeError(f"Cannot find a single-token id for {letter!r}")
+            result[letter] = sorted(ids)
+        self._letter_id_cache = result
+        return result
+
+    @torch.inference_mode()
+    def logit_choice(self, prompt: str, system: str) -> dict[str, Any]:
+        """Score A/B/C/D from the next-token logits instead of generating text."""
+        chat_prompt = self.tokenizer.apply_chat_template(
+            self._messages(prompt, system),
+            tokenize=False,
+            add_generation_prompt=True,
+        )
+        inputs = self.tokenizer(
+            chat_prompt,
+            return_tensors="pt",
+            padding=True,
+            truncation=False,
+        ).to(self.device)
+        logits = self.model(**inputs).logits[0, -1].float()
+        scores = {
+            letter: max(float(logits[token_id]) for token_id in ids)
+            for letter, ids in self._letter_ids().items()
+        }
+        answer = max(scores, key=scores.get)
+        return {"answer": answer, "scores": scores}
 
 
 def build_runner(config: dict[str, Any]) -> MockRunner | HFModelRunner:
