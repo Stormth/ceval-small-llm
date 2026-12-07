@@ -70,6 +70,35 @@ def build_fewshot_prompt(record: dict[str, Any], examples: list[dict[str, Any]])
     )
 
 
+def build_strict_fewshot_prompt(
+    record: dict[str, Any], examples: list[dict[str, Any]]
+) -> str:
+    if not examples:
+        raise ValueError(f"No few-shot examples for subject={record['subject']}")
+    blocks = [
+        f"示例{index}：\n{question_block(example, include_answer=True)}"
+        for index, example in enumerate(examples, start=1)
+    ]
+    return (
+        f"以下是中国关于{record['subject_cn']}考试的单项选择题。\n"
+        "请参考示例，只输出一个选项字母（A、B、C 或 D），不要输出解释或其他文字。\n\n"
+        + "\n\n".join(blocks)
+        + "\n\n现在作答：\n"
+        + f"{record['question']}\n"
+        f"{format_options(record['options'])}\n\n"
+        "答案："
+    )
+
+
+def build_strict_short_prompt(record: dict[str, Any]) -> str:
+    return (
+        f"{record['subject_cn']}单项选择题，选出正确选项。\n"
+        f"{record['question']}\n"
+        f"{format_options(record['options'])}\n"
+        "只输出一个选项字母（A/B/C/D）。\n答案："
+    )
+
+
 def build_selfcheck_prompt(record: dict[str, Any], first_output: str) -> str:
     return (
         "你在回答一道中文单项选择题。请检查题目、选项和第一轮回答，"
@@ -96,4 +125,9 @@ def build_prompt(
     if template == "fewshot":
         examples = (examples_by_subject or {}).get(record["subject"], [])
         return build_fewshot_prompt(record, examples)
+    if template == "strict_fewshot":
+        examples = (examples_by_subject or {}).get(record["subject"], [])
+        return build_strict_fewshot_prompt(record, examples)
+    if template == "strict_short":
+        return build_strict_short_prompt(record)
     raise ValueError(f"Unknown prompt template: {template}")

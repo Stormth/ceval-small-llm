@@ -1,0 +1,19 @@
+extends: ../base.yaml
+
+experiment:
+  id: strict_short
+  owner: shared
+  description: "Minimal single-letter prompt."
+
+prompt:
+  template: strict_short
+
+method:
+  name: single
+
+generation:
+  do_sample: false
+  max_new_tokens: 32
+
+output:
+  run_dir: null

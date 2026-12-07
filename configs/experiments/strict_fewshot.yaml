@@ -1,0 +1,20 @@
+extends: ../base.yaml
+
+experiment:
+  id: strict_fewshot3
+  owner: shared
+  description: "Strict single-letter prompt with 3 answer-only few-shot examples."
+
+prompt:
+  template: strict_fewshot
+  num_examples: 3
+
+method:
+  name: single
+
+generation:
+  do_sample: false
+  max_new_tokens: 32
+
+output:
+  run_dir: null
