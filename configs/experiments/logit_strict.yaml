@@ -1,0 +1,15 @@
+extends: ../base.yaml
+
+experiment:
+  id: exp05_logit_strict
+  owner: ly
+  description: "Score A/B/C/D from next-token logits; strict prompt."
+
+prompt:
+  template: strict
+
+method:
+  name: logit
+
+generation:
+  max_new_tokens: 1

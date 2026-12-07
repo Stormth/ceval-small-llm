@@ -155,6 +155,14 @@ def _evaluate_one(
                 "votes": {extracted: 1} if extracted else {},
             }
         )
+    elif method == "logit":
+        logit_result = runner.logit_choice(prompt, system)
+        extracted = logit_result["answer"]
+        raw_outputs = [f"答案：{extracted}"]
+        outputs = [{"text": raw_outputs[0], "tokens": 0, "truncated": False}]
+        extra["raw_outputs"] = raw_outputs
+        extra["scores"] = logit_result["scores"]
+        extra["votes"] = {extracted: 1}
     else:
         raise ValueError(f"Unknown method: {method}")
 
