@@ -2,10 +2,10 @@
 
 | 成员 | 主要职责 | 负责实验 | 对应代码/配置 | 交叉复现 | commit hash |
 |---|---|---|---|---|---|
-| A | 公共评测流程 + 严格格式提示 | `exp01_strict_prompt` | `configs/experiments/exp1_strict_prompt.yaml` | 复现 B 的 few-shot（待执行） |  |
-| B | 数据与少样本示例 | `exp02_fewshot3` | `configs/experiments/exp2_fewshot.yaml` | 复现 C 的 self-check（待执行） |  |
-| C | 自检流程 + 评分检查 | `exp03_selfcheck` | `configs/experiments/exp3_selfcheck.yaml` | 复现 D 的 vote3（待执行） |  |
-| D | 采样投票 + 消融 | `exp04_vote3` / `abl_vote1/3/5` | `configs/experiments/exp4_vote3.yaml`、`configs/ablations/*` | 复现 A 的 strict prompt（同机重复已完成，跨人待执行） |  |
+| A | 公共评测流程 + 严格格式提示 | `exp01_strict_prompt` | `configs/experiments/exp1_strict_prompt.yaml` | 复现 B 的 few-shot（待执行） | `f4667cb2` |
+| B | 数据与少样本示例 | `exp02_fewshot3` | `configs/experiments/exp2_fewshot.yaml` | 复现 C 的 self-check（待执行） | `f4667cb2` |
+| C | 自检流程 + 评分检查 | `exp03_selfcheck` | `configs/experiments/exp3_selfcheck.yaml` | 复现 D 的 vote3（待执行） | `f4667cb2` |
+| D | 采样投票 + 消融 | `exp04_vote3` / `abl_vote1/3/5` | `configs/experiments/exp4_vote3.yaml`、`configs/ablations/*` | 复现 A 的 strict prompt（同机重复已完成，跨人待执行） | `f4667cb2` |
 
 ## 已完成的公共工作
 
@@ -21,4 +21,6 @@
 - 记录对应代码、实验编号、commit hash 和复现结果。
 - 如果某人同时承担公共模块，写清楚具体模块，不要只写“写代码”。
 
-> 注：当前结果基于 `f4667cb2` 代码 + 未提交的 `data/subset_manifest.json`、`ceval_eval/metrics.py` 修复。正式提交后请把 commit hash 回填到上表。
+> 注：表中 8 个正式实验的 `run_meta.json` 与 `docs/experiment_log.csv` 均记录 commit `f4667cb2`；`2b71d35` 起为结果汇总、文档与扩展实验提交（`100a3a2`、`fd06b05`、`e0a41db`、`231dbaf`、`c36a156`、`f3df1db`），不影响上表 8 项对照。
+> 扩展实验（多专家、合成数据、RAG、CoT、STaR、logit 等）超出课程必交范围，`docs/experiment_log.csv` 中标为 `owner=待认领`，需团队认领后再补进本表。
+> 交叉复现：同机重复 exp01 已完成（见 `docs/cross_reproduction.md`）；跨人复现四对均为待执行，未跑完前不得在汇报中写“已完成交叉复现”。

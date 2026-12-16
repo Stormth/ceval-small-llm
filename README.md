@@ -382,13 +382,13 @@ outputs/<run>/
 |---|---|
 | 完整代码 + 依赖版本 | 仓库 + `requirements.txt` + `run_meta.json` |
 | README（模型/数据/硬件/基线/改进/评分命令） | 本文件 §5–§8 |
-| 来源标注（模型/数据/代码） | §14 |
-| 子集清单 + 抽样脚本 + 种子 + 校验值 + 提示模板 + 生成配置 | `data/subset.jsonl`、`scripts/make_subset.py`、`data/subset_manifest.json`（**哈希待修，见 P1**）、`data/model_manifest.json`、`prompts.py`、`configs/*.yaml` |
-| 实验记录表 | `docs/experiment_log.csv`（8 个实验已填） |
-| 逐题记录 | `outputs/*/per_question.jsonl`（gitignore，需另行打包） |
-| 结果分析（≥5 个错误案例、改对变错、负结果、局限） | `docs/error_cases.md`、`docs/analysis_template.md`、`outputs/final_report.md`（本地） |
-| 分工与交叉复现 | `CONTRIBUTIONS.md`、`docs/cross_reproduction.md` |
-| 10 分钟汇报 | `docs/presentation_outline.md` |
+| 来源标注（模型/数据/代码 + 本组修改部分） | §15 |
+| 子集清单 + 抽样脚本 + 种子 + 校验值 + 提示模板 + 生成配置 | `data/subset.jsonl`、`scripts/make_subset.py`、`data/subset_manifest.json`（已核对 `e3b946ce…`）、`data/model_manifest.json`、`prompts.py`、`configs/*.yaml` |
+| 实验记录表 | `docs/experiment_log.csv`（8 个冻结实验 + 36 条扩展记录；未归档字段标 `n/a`） |
+| 逐题记录 | `outputs/*/per_question.jsonl`（gitignore；**待打包**，当前不在仓库） |
+| 结果分析（≥5 个错误案例、改对变错、负结果、局限、消融、分工） | `docs/final_report.md`（§1.1 选型/环境/时间预算、§1.2 成员假设、§2.3 消融、§2.4 错误案例、§10 分工与复现）；原文见 `docs/error_cases.md` |
+| 分工与交叉复现 | `CONTRIBUTIONS.md`（commit 已回填）、`docs/cross_reproduction.md`（同机通过；跨人待执行） |
+| 10 分钟汇报 | `docs/presentation_outline.md`（提纲；PPT 待做） |
 
 ---
 
@@ -414,6 +414,16 @@ outputs/<run>/
 - Qwen2.5-0.5B-Instruct：<https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct>，使用条件以官方模型卡为准。
 - 评测框架为自写（`ceval_eval/`），采用生成式作答，没有使用 C-Eval 官方 `evaluate.py` 的选项似然打分；协议差异已在 §3、§10 说明。
 - 每个正式实验在 `run_meta.json` 记录 `git commit`；数据、评分规则、提示模板在跑基线前冻结。
+
+### 本组修改与自研部分
+
+- 评测框架全部自写：`ceval_eval/`（数据读取、提示构造、答案解析、推理封装、指标汇总），未改动 C-Eval 官方仓库的题目与答案。
+- 固定评测子集 `data/subset.jsonl`（200 题，种子 42，8 科 × 25）与扩展全 val `data/eval_extended.jsonl`（333 题）由官方 `val` 导出，脚本 `scripts/make_subset.py`、`scripts/build_extended_eval.py`。
+- 4 项成员改进与采样次数消融的配置：`configs/experiments/exp1–4.yaml`、`configs/ablations/vote1|3|5.yaml`。
+- 扩展方法（超出课程必交）：多专家 LoRA 与文理双模型（`scripts/train_expert.py`、`scripts/run_train_experts.sh`、`scripts/run_group_experts.sh`）、合成数据（`scripts/synth_data.py`、`scripts/filter_synthetic.py`、`scripts/balance_options.py`）、RAG（`scripts/rag_eval.py`、`scripts/build_rag_kb.py`）、CoT/STaR（`scripts/star_generate.py`、`scripts/run_star.sh`）、logit 打分与置信度回退（`ceval_eval/parsing_v2.py`、`scripts/rescore_v2.py`、`method.name: logit`）。
+- 本组训练得到的权重（LoRA 专家、全参微调、文理双模型合并导出）为本组衍生模型，位于 `outputs/`（被 gitignore，未随仓库提交）；上游 Qwen 权重未修改。
+- 上游来源与许可：见上方条目与 `docs/final_report.md` §1。
+
 - **AI 编程辅助说明**：脚手架、文档与实验脚本在 AI 辅助下完成；使用者必须能解释数据读取、提示构造、解析规则、指标计算与实验设计，并在报告中如实说明辅助范围。
 
 ---
@@ -425,4 +435,4 @@ outputs/<run>/
 3. 装环境（§5）、按 §6 拿模型并核对 SHA256、跑 §7 冒烟。
 4. 跑 §8.2 的本机基线，确认与所用子集对应的报告数字一致（逐题 `extracted` 相同即通过）。
 5. 写报告时按 §9 P2/P3/P4 改写“严格提示收益最大”“投票单调提升”两条结论的口径，并补 McNemar 配对检验（§12）。
-6. 按 §13 补齐材料：逐题记录打包、贡献表 commit hash、错误案例与局限。
+6. 按 §13 补齐材料：**逐题记录打包**（当前最大缺口）、10 分钟 PPT；分工表 commit、错误案例、消融与局限已回填。

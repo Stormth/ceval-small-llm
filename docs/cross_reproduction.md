@@ -17,6 +17,30 @@
 | C | D | exp04_vote3 | 待执行 |  |  |  |
 | D | A | exp01_strict_prompt | 待执行 |  |  |  |
 
+## 跨人复现命令模板（待各成员执行）
+
+先确认子集一致：
+
+```bash
+python scripts/check_subset.py    # 期望: OK: 200 questions, sha256=e3b946ce...
+```
+
+再按下表执行（8 卡示例，换卡数只需改分片数；输出放 `/tmp`，避免覆盖原始结果）：
+
+| 复现人 | 被复现人 / 实验 | 命令（仓库根目录） | 核对指标（准确率 / 格式有效 / 截断） |
+|---|---|---|---|
+| A | B / `exp02_fewshot3` | `HF_HUB_OFFLINE=1 EXTRA_ARGS="--model-path models/Qwen2.5-0.5B-Instruct --offline" bash scripts/run_parallel.sh configs/experiments/exp2_fewshot.yaml 8 /tmp/repro_exp02_A` | 11.0% / 29.0% / 16.5% |
+| B | C / `exp03_selfcheck` | `HF_HUB_OFFLINE=1 EXTRA_ARGS="--model-path models/Qwen2.5-0.5B-Instruct --offline" bash scripts/run_parallel.sh configs/experiments/exp3_selfcheck.yaml 8 /tmp/repro_exp03_B` | 16.0% / 42.5% / 38.5% |
+| C | D / `exp04_vote3` | `HF_HUB_OFFLINE=1 EXTRA_ARGS="--model-path models/Qwen2.5-0.5B-Instruct --offline" bash scripts/run_parallel.sh configs/experiments/exp4_vote3.yaml 8 /tmp/repro_exp04_C` | 21.0% / 55.0% / 55.0% |
+| D | A / `exp01_strict_prompt` | `HF_HUB_OFFLINE=1 EXTRA_ARGS="--model-path models/Qwen2.5-0.5B-Instruct --offline" bash scripts/run_parallel.sh configs/experiments/exp1_strict_prompt.yaml 8 /tmp/repro_exp01_D` | 35.0% / 100% / 0% |
+
+判定方式：
+
+1. 比对 `summary.json` 的三项指标（允许四舍五入到 0.1 pp 的差异，须记录）；
+2. 逐题比对 `per_question.jsonl` 的 `extracted` / `correct`（greedy 配置 `raw_output` 也应一致）；
+3. `exp04_vote3` 是 T=0.7 采样，`evaluator.py` 用 `seed + shard_index` 固定 `random`/`torch` 种子；同分片数、同环境下应可复现。若因 torch/transformers 版本或 GPU 不同导致 `raw_output` 差异，重点看 `extracted`/`correct` 是否一致并在差异说明里记录环境。
+4. 完成后把上表对应行的“待执行”替换为实测值，并同步到 `docs/experiment_log.csv` 的 notes。
+
 ## 复现检查
 
 - [x] 使用同一份 `data/subset.jsonl`（SHA256 `e3b946ce...` 一致）
