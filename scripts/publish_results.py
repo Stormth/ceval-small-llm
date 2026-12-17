@@ -302,15 +302,30 @@ def git(repo_root: Path, args: list[str], check: bool = True) -> subprocess.Comp
 
 def commit_and_push(repo_root: Path, results_dir: Path, runs: list[dict[str, Any]]) -> None:
     rel_results = results_dir.resolve().relative_to(repo_root).as_posix()
-    git(repo_root, ["add", "--", rel_results])
+    added = git(repo_root, ["add", "--", rel_results], check=False)
+    if added.returncode != 0:
+        detail = (added.stderr or added.stdout).strip()
+        raise SystemExit(f"git add failed:\n{detail}")
+
     status = git(repo_root, ["status", "--porcelain", "--", rel_results]).stdout.strip()
     if status:
         total_questions = sum(int(run["n_questions"]) for run in runs)
         message = (
             f"Archive per-question evaluation records ({len(runs)} runs, {total_questions} questions)"
         )
-        result = git(repo_root, ["commit", "-m", message, "--", rel_results])
-        print(result.stdout.strip().splitlines()[0] if result.stdout.strip() else "Committed results/")
+        result = git(repo_root, ["commit", "-m", message, "--", rel_results], check=False)
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout).strip()
+            hint = ""
+            if "identity" in detail.lower() or "empty ident" in detail.lower():
+                hint = (
+                    "\nSet a repo-local Git identity first, e.g.:\n"
+                    "  git config user.name \"STORM\"\n"
+                    "  git config user.email \"2065266560@qq.com\""
+                )
+            raise SystemExit(f"git commit failed:\n{detail}{hint}")
+        first_line = result.stdout.strip().splitlines()[0] if result.stdout.strip() else "Committed results/"
+        print(first_line)
     else:
         print("results/ is already committed; nothing new to commit.")
 
@@ -320,7 +335,7 @@ def commit_and_push(repo_root: Path, results_dir: Path, runs: list[dict[str, Any
         print(push.stderr.strip(), file=sys.stderr)
         raise SystemExit(
             "git push failed. Check that the cluster has push access to GitHub "
-            "(ssh key or token), or re-run with --tar to export an archive instead."
+            "(SSH key or credential helper), or re-run with --tar to export an archive instead."
         )
     print("Pushed to origin.")
 
