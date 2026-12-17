@@ -332,7 +332,7 @@ python scripts/compare_runs.py \
 - `latency_sec` 包含 prompt 构造时间（微秒级），报告中应写明计时范围；集群日志里的 `total_time_sec` 是各分片逐题耗时之和，不等于墙钟时间。
 - `run_eval.py` 逐题 `generate`（batch=1），吞吐仅 18 tok/s；改成 batch 推理可到 139 tok/s，属于“方向 E”的合法素材，但必须同机、同题、同计时范围对照，并同时报告准确率。
 - `docs/` 下协议与模板需要与最终报告对齐；`CONTRIBUTIONS.md` 的 commit hash 列待填。
-- `outputs/` 已被 gitignore，逐题记录需另行打包（压缩包或 GitHub Release）提交。
+- `outputs/` 已被 gitignore，逐题记录在集群用 `scripts/publish_results.py` 归档到 `results/` 并推送（见 `docs/cluster_runbook.md` §11）。
 
 ---
 
@@ -385,7 +385,7 @@ outputs/<run>/
 | 来源标注（模型/数据/代码 + 本组修改部分） | §15 |
 | 子集清单 + 抽样脚本 + 种子 + 校验值 + 提示模板 + 生成配置 | `data/subset.jsonl`、`scripts/make_subset.py`、`data/subset_manifest.json`（已核对 `e3b946ce…`）、`data/model_manifest.json`、`prompts.py`、`configs/*.yaml` |
 | 实验记录表 | `docs/experiment_log.csv`（8 个冻结实验 + 36 条扩展记录；未归档字段标 `n/a`） |
-| 逐题记录 | `outputs/*/per_question.jsonl`（gitignore；**待打包**，当前不在仓库） |
+| 逐题记录 | 集群执行 `python scripts/publish_results.py --commit --push` 归档到 `results/`（**待集群执行**，当前不在仓库） |
 | 结果分析（≥5 个错误案例、改对变错、负结果、局限、消融、分工） | `docs/final_report.md`（§1.1 选型/环境/时间预算、§1.2 成员假设、§2.3 消融、§2.4 错误案例、§10 分工与复现）；原文见 `docs/error_cases.md` |
 | 分工与交叉复现 | `CONTRIBUTIONS.md`（commit 已回填）、`docs/cross_reproduction.md`（同机通过；跨人待执行） |
 | 10 分钟汇报 | `docs/presentation_outline.md`（提纲；PPT 待做） |
@@ -435,4 +435,4 @@ outputs/<run>/
 3. 装环境（§5）、按 §6 拿模型并核对 SHA256、跑 §7 冒烟。
 4. 跑 §8.2 的本机基线，确认与所用子集对应的报告数字一致（逐题 `extracted` 相同即通过）。
 5. 写报告时按 §9 P2/P3/P4 改写“严格提示收益最大”“投票单调提升”两条结论的口径，并补 McNemar 配对检验（§12）。
-6. 按 §13 补齐材料：**逐题记录打包**（当前最大缺口）、10 分钟 PPT；分工表 commit、错误案例、消融与局限已回填。
+6. 按 §13 补齐材料：在集群执行 `scripts/publish_results.py --commit --push` 归档逐题记录到 `results/`（当前最大缺口）、10 分钟 PPT；分工表 commit、错误案例、消融与局限已回填。

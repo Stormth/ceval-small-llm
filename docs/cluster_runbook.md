@@ -325,23 +325,44 @@ qsub scripts/pbs_example.pbs
 
 ---
 
-## 11. 归档结果（重要）
+## 11. 归档逐题记录并推送 GitHub
 
-`outputs/` 在 `.gitignore` 里，不会被提交。但课题要求提交逐题记录，所以要单独归档：
+`outputs/` 在 `.gitignore` 里，不会被提交。但课题要求提交逐题记录，用归档脚本把逐题记录复制到 `results/` 再推送：
 
 ```bash
-mkdir -p results/exp00_baseline
-cp outputs/exp00_baseline/summary.json \
-   outputs/exp00_baseline/summary.md \
-   outputs/exp00_baseline/per_question.jsonl \
-   outputs/exp00_baseline/run_meta.json \
-   results/exp00_baseline/
+# 在集群仓库根目录，先同步最新代码
+git pull --ff-only origin main
 
-git add results/ && git commit -m "Add baseline results (200 questions)"
-git push
+# 先看会归档哪些实验（不写文件）
+python scripts/publish_results.py --dry-run
+
+# 归档所有正式实验（自动合并分片、生成 manifest.json 和 README.md）
+python scripts/publish_results.py --commit --push
 ```
 
-每个实验都按这个方式归档一份，最终 `results/` 就是全部实验证据。
+脚本会：
+
+- 扫描 `outputs/` 下所有含 `per_question*.jsonl` 的实验目录，默认跳过 `_probe*`、`_verify*`、`smoke*`；
+- 只有分片时自动合并成 `per_question.jsonl`；
+- 只复制 `per_question.jsonl`、`summary*.json/md`、`run_meta.json`、`comparison_vs_baseline.md`，**不会复制模型权重和合成数据**；
+- 生成 `results/manifest.json`（每个文件的字节数、SHA256、题数、准确率、git commit）和 `results/README.md` 索引表；
+- `--commit` 只提交 `results/` 目录，`--push` 推送到 `origin` 当前分支。
+
+只归档 8 个冻结实验：
+
+```bash
+python scripts/publish_results.py \
+  --only exp00_baseline,exp01_strict_prompt,exp02_fewshot3,exp03_selfcheck,exp04_vote3,abl_vote1,abl_vote3,abl_vote5 \
+  --commit --push
+```
+
+计算节点连不上 GitHub 时，在登录节点执行；或先导出压缩包再上传到 GitHub Release：
+
+```bash
+python scripts/publish_results.py --tar ../ceval_per_question_results.tar.gz
+```
+
+> 单文件超过 95 MB 会被脚本拒绝（GitHub 上限 100 MB）；`results/` 超过 900 MB 会提示改用 `--only` 选择核心实验。
 
 ---
 
