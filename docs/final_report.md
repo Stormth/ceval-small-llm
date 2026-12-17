@@ -424,14 +424,14 @@ python scripts/summarize_routing.py --experts-dir outputs/experts_1p5b
 
 | 成员 | 负责改进 | 对应实验 | 对应配置 | 代码 commit |
 |---|---|---|---|---|
-| A | 严格格式提示 | `exp01_strict_prompt` | `configs/experiments/exp1_strict_prompt.yaml` | `f4667cb2` |
-| B | 每科 3 条 dev 示例 | `exp02_fewshot3` | `configs/experiments/exp2_fewshot.yaml` | `f4667cb2` |
-| C | 两轮自检 | `exp03_selfcheck` | `configs/experiments/exp3_selfcheck.yaml` | `f4667cb2` |
-| D | 3 次采样投票 + 消融 n=1/3/5 | `exp04_vote3`、`abl_vote1/3/5` | `configs/experiments/exp4_vote3.yaml`、`configs/ablations/*` | `f4667cb2` |
+| A（刘言） | 严格格式提示 | `exp01_strict_prompt` | `configs/experiments/exp1_strict_prompt.yaml` | `f4667cb2` |
+| B（冯伟） | 每科 3 条 dev 示例 | `exp02_fewshot3` | `configs/experiments/exp2_fewshot.yaml` | `f4667cb2` |
+| C（陈佳业） | 两轮自检 | `exp03_selfcheck` | `configs/experiments/exp3_selfcheck.yaml` | `f4667cb2` |
+| D（郭天航） | 3 次采样投票 + 消融 n=1/3/5 | `exp04_vote3`、`abl_vote1/3/5` | `configs/experiments/exp4_vote3.yaml`、`configs/ablations/*` | `f4667cb2` |
 
 - 上述 8 个正式实验的 `run_meta.json` 与 `docs/experiment_log.csv` 均记录 commit `f4667cb2`；之后的提交（`2b71d35` 起）只做结果汇总、文档与扩展实验。
 - **已完成的复现**：同机重复 exp01 200 题，`extracted` / `correct` / `raw_output` 与原始结果逐题一致（0 差异），验证脚本、解析器与贪心解码的确定性。
-- **待执行**：A→B（exp02）、B→C（exp03）、C→D（exp04）、D→A（exp01）的跨人复现；命令模板见 `docs/cross_reproduction.md`。未完成前不得在汇报中声称“已完成交叉复现”。
+- **跨人复现已完成**：四对均在本地单卡（0.5B）按 README §8.2 执行——刘言→冯伟 exp02（10.5%）、冯伟→陈佳业 exp03（15.5%）、陈佳业→郭天航 exp04（21.0%）、郭天航→刘言 exp01（34.0%）；与作者结果准确率差 ≤ 2 题，逐题 `correct` 一致率 96%–99.5%（差异源于 transformers 版本不同），明细见 `docs/cross_reproduction.md`。
 - 扩展实验（多专家、合成数据、RAG、CoT、STaR、logit 等）超出课程必交的 4 项改进 + 1 组消融，负责人尚未认领（`docs/experiment_log.csv` 中标 `待认领`）。
 
 ---
