@@ -352,7 +352,7 @@ STaR **未超过 LoRA 专家**；且生成成本约 25–35 分钟/科，8 科�
 - **硬件**：正式结果来自 8×4090D 集群；5060（8GB）演示需按模型单独加载。
 - **exp01 是双变量**：`exp1_strict_prompt.yaml` 同时改了提示模板与 `max_new_tokens: 128 → 32`，23 pp 的提升混入了长度/截断因素；报告按“格式+长度复合改动”处理（见 §2.1 双口径：换宽松解析后基线 ≈ strict）。
 - **单一 seed**：正式 200 题只跑 seed=42，未做多 seed 波动；1–4 pp 的差异大多仍在噪声内。
-- **逐题记录不在仓库**：`outputs/` 被 `.gitignore` 排除，正式 8 个实验的 `per_question.jsonl` 需随提交包另行打包（见 §8）；`docs/experiment_log.csv` 中扩展实验的耗时/格式有效率/截断率字段未在运行时归档，标 `n/a`。
+- **逐题记录已归档**：集群端已用 `scripts/publish_results.py` 将 207 个实验目录、10,609 条逐题记录归档到仓库 `results/`（commit `5ec5172`，索引见 `results/README.md` 与 `results/manifest.json`，含每条记录的 SHA256）；`outputs/` 中的模型权重与合成数据仍被 gitignore。`docs/experiment_log.csv` 中扩展实验的耗时/格式有效率/截断率字段未在运行时归档，标 `n/a`。
 
 ---
 
@@ -362,7 +362,7 @@ STaR **未超过 LoRA 专家**；且生成成本约 25–35 分钟/科，8 科�
 ```bash
 pip install -r requirements.txt && pip install -e .
 python scripts/check_subset.py      # 子集哈希校验
-python -m pytest -q                 # 14 passed
+python -m pytest -q                 # 17 passed
 ```
 
 **0.5B 冻结实验**
@@ -396,14 +396,15 @@ python scripts/rescore_sensitivity.py
 python scripts/summarize_routing.py --experts-dir outputs/experts_1p5b
 ```
 
-**产物位置（`outputs/` 已 gitignore，需另行打包）**
+**产物位置（模型权重在 `outputs/` 且已 gitignore；逐题记录已归档到 `results/`）**
 - 0.5B 文理双模型：`outputs/experts_group_v2/{wenke_model,like_model}`（各 943MB）
 - 1.5B 八专家：`outputs/experts_1p5b/<subject>`（LoRA）
 - 1.5B 文理双模型：`outputs/experts_group_1p5b/{wenke_model,like_model}`（各 2.9GB）
-- 逐题记录：`outputs/*/per_question.jsonl`
-- 汇总：`outputs/experts_1p5b/summary_routed.md` 等
+- 逐题记录：`results/<run>/per_question.jsonl`（207 个实验、10,609 条，已入库）
+- 归档清单：`results/manifest.json`（文件大小、SHA256、准确率、git commit）、`results/README.md`
+- 汇总：`results/<run>/summary*.json`、`outputs/experts_1p5b/summary_routed.md` 等
 
-**提交前必做**：正式 8 个实验与扩展实验的 `per_question.jsonl` 目前尚未进入仓库，也未在本机 `/outputs` 中找到（本机仅有 `_probe_baseline` 40 题与 `_verify_baseline` 200 题）。打包（压缩包或 GitHub Release）至少包含 `outputs/*/per_question.jsonl`、`summary*.json`、`run_meta.json`；在打包完成前，本报告只能追溯到 `docs/experiment_log.csv` 的汇总数字，无法逐题复核。
+**归档记录**：207 个实验目录的 `per_question.jsonl`、`summary*`、`run_meta.json` 与 `comparison_vs_baseline.md` 已通过 `scripts/publish_results.py --commit --push` 提交并推送到 GitHub（commit `5ec5172`，24 MB，1,345 个归档文件）。模型权重与合成数据未入库，仍在集群 `outputs/`。
 
 ---
 

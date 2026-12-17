@@ -385,7 +385,7 @@ outputs/<run>/
 | 来源标注（模型/数据/代码 + 本组修改部分） | §15 |
 | 子集清单 + 抽样脚本 + 种子 + 校验值 + 提示模板 + 生成配置 | `data/subset.jsonl`、`scripts/make_subset.py`、`data/subset_manifest.json`（已核对 `e3b946ce…`）、`data/model_manifest.json`、`prompts.py`、`configs/*.yaml` |
 | 实验记录表 | `docs/experiment_log.csv`（8 个冻结实验 + 36 条扩展记录；未归档字段标 `n/a`） |
-| 逐题记录 | 集群执行 `python scripts/publish_results.py --commit --push` 归档到 `results/`（**待集群执行**，当前不在仓库） |
+| 逐题记录 | `results/<run>/per_question.jsonl`（207 个实验、10,609 条，commit `5ec5172`；索引 `results/README.md`、校验 `results/manifest.json`） |
 | 结果分析（≥5 个错误案例、改对变错、负结果、局限、消融、分工） | `docs/final_report.md`（§1.1 选型/环境/时间预算、§1.2 成员假设、§2.3 消融、§2.4 错误案例、§10 分工与复现）；原文见 `docs/error_cases.md` |
 | 分工与交叉复现 | `CONTRIBUTIONS.md`（commit 已回填）、`docs/cross_reproduction.md`（同机通过；跨人待执行） |
 | 10 分钟汇报 | `docs/presentation_outline.md`（提纲；PPT 待做） |
@@ -435,4 +435,4 @@ outputs/<run>/
 3. 装环境（§5）、按 §6 拿模型并核对 SHA256、跑 §7 冒烟。
 4. 跑 §8.2 的本机基线，确认与所用子集对应的报告数字一致（逐题 `extracted` 相同即通过）。
 5. 写报告时按 §9 P2/P3/P4 改写“严格提示收益最大”“投票单调提升”两条结论的口径，并补 McNemar 配对检验（§12）。
-6. 按 §13 补齐材料：在集群执行 `scripts/publish_results.py --commit --push` 归档逐题记录到 `results/`（当前最大缺口）、10 分钟 PPT；分工表 commit、错误案例、消融与局限已回填。
+6. 按 §13 补齐材料：逐题记录已归档到 `results/`（commit `5ec5172`）；剩余为 10 分钟 PPT；分工表 commit、错误案例、消融与局限已回填。
