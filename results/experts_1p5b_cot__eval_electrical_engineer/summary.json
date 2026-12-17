@@ -1,0 +1,57 @@
+{
+  "experiment_id": "cot",
+  "model": "/work/shared_cache/huggingface/transformers/models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "overall": {
+    "n": 25,
+    "correct": 12,
+    "accuracy": 0.48,
+    "format_valid": 25,
+    "format_valid_rate": 1.0,
+    "truncated": 0,
+    "truncation_rate": 0.0,
+    "errors": 0,
+    "total_latency_sec": 16.934758869057987,
+    "avg_latency_sec": 0.6773903547623195,
+    "num_calls": 25,
+    "avg_calls_per_question": 1.0,
+    "output_tokens": 203,
+    "avg_output_tokens": 8.12
+  },
+  "per_subject": {
+    "electrical_engineer": {
+      "n": 25,
+      "correct": 12,
+      "accuracy": 0.48,
+      "format_valid": 25,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 16.934758869057987,
+      "avg_latency_sec": 0.6773903547623195,
+      "num_calls": 25,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 203,
+      "avg_output_tokens": 8.12
+    }
+  },
+  "per_category": {
+    "STEM": {
+      "n": 25,
+      "correct": 12,
+      "accuracy": 0.48,
+      "format_valid": 25,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 16.934758869057987,
+      "avg_latency_sec": 0.6773903547623195,
+      "num_calls": 25,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 203,
+      "avg_output_tokens": 8.12
+    }
+  },
+  "error_types": {}
+}

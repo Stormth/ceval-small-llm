@@ -1,0 +1,57 @@
+{
+  "experiment_id": "cot",
+  "model": "/work/shared_cache/huggingface/transformers/models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "overall": {
+    "n": 25,
+    "correct": 13,
+    "accuracy": 0.52,
+    "format_valid": 24,
+    "format_valid_rate": 0.96,
+    "truncated": 1,
+    "truncation_rate": 0.04,
+    "errors": 0,
+    "total_latency_sec": 44.353031194012146,
+    "avg_latency_sec": 1.774121247760486,
+    "num_calls": 25,
+    "avg_calls_per_question": 1.0,
+    "output_tokens": 534,
+    "avg_output_tokens": 21.36
+  },
+  "per_subject": {
+    "civil_servant": {
+      "n": 25,
+      "correct": 13,
+      "accuracy": 0.52,
+      "format_valid": 24,
+      "format_valid_rate": 0.96,
+      "truncated": 1,
+      "truncation_rate": 0.04,
+      "errors": 0,
+      "total_latency_sec": 44.353031194012146,
+      "avg_latency_sec": 1.774121247760486,
+      "num_calls": 25,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 534,
+      "avg_output_tokens": 21.36
+    }
+  },
+  "per_category": {
+    "Other": {
+      "n": 25,
+      "correct": 13,
+      "accuracy": 0.52,
+      "format_valid": 24,
+      "format_valid_rate": 0.96,
+      "truncated": 1,
+      "truncation_rate": 0.04,
+      "errors": 0,
+      "total_latency_sec": 44.353031194012146,
+      "avg_latency_sec": 1.774121247760486,
+      "num_calls": 25,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 534,
+      "avg_output_tokens": 21.36
+    }
+  },
+  "error_types": {}
+}

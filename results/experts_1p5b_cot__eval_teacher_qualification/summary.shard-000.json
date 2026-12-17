@@ -1,0 +1,57 @@
+{
+  "experiment_id": "cot",
+  "model": "/work/shared_cache/huggingface/transformers/models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "overall": {
+    "n": 25,
+    "correct": 16,
+    "accuracy": 0.64,
+    "format_valid": 22,
+    "format_valid_rate": 0.88,
+    "truncated": 0,
+    "truncation_rate": 0.0,
+    "errors": 0,
+    "total_latency_sec": 30.39083767903503,
+    "avg_latency_sec": 1.2156335071614013,
+    "num_calls": 25,
+    "avg_calls_per_question": 1.0,
+    "output_tokens": 424,
+    "avg_output_tokens": 16.96
+  },
+  "per_subject": {
+    "teacher_qualification": {
+      "n": 25,
+      "correct": 16,
+      "accuracy": 0.64,
+      "format_valid": 22,
+      "format_valid_rate": 0.88,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 30.39083767903503,
+      "avg_latency_sec": 1.2156335071614013,
+      "num_calls": 25,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 424,
+      "avg_output_tokens": 16.96
+    }
+  },
+  "per_category": {
+    "Social Science": {
+      "n": 25,
+      "correct": 16,
+      "accuracy": 0.64,
+      "format_valid": 22,
+      "format_valid_rate": 0.88,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 30.39083767903503,
+      "avg_latency_sec": 1.2156335071614013,
+      "num_calls": 25,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 424,
+      "avg_output_tokens": 16.96
+    }
+  },
+  "error_types": {}
+}

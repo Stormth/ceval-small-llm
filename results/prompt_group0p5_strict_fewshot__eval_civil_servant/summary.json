@@ -1,0 +1,57 @@
+{
+  "experiment_id": "strict_fewshot3",
+  "model": "outputs/experts_group_v2/wenke_model",
+  "overall": {
+    "n": 47,
+    "correct": 18,
+    "accuracy": 0.3829787234042553,
+    "format_valid": 47,
+    "format_valid_rate": 1.0,
+    "truncated": 0,
+    "truncation_rate": 0.0,
+    "errors": 0,
+    "total_latency_sec": 5.037245625280775,
+    "avg_latency_sec": 0.10717543883576117,
+    "num_calls": 47,
+    "avg_calls_per_question": 1.0,
+    "output_tokens": 47,
+    "avg_output_tokens": 1.0
+  },
+  "per_subject": {
+    "civil_servant": {
+      "n": 47,
+      "correct": 18,
+      "accuracy": 0.3829787234042553,
+      "format_valid": 47,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 5.037245625280775,
+      "avg_latency_sec": 0.10717543883576117,
+      "num_calls": 47,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 47,
+      "avg_output_tokens": 1.0
+    }
+  },
+  "per_category": {
+    "Other": {
+      "n": 47,
+      "correct": 18,
+      "accuracy": 0.3829787234042553,
+      "format_valid": 47,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 5.037245625280775,
+      "avg_latency_sec": 0.10717543883576117,
+      "num_calls": 47,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 47,
+      "avg_output_tokens": 1.0
+    }
+  },
+  "error_types": {}
+}

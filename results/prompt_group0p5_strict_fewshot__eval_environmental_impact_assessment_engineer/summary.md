@@ -1,0 +1,23 @@
+# strict_fewshot3
+
+- Model: `outputs/experts_group_v2/like_model`
+- Questions: 31
+- Accuracy: **64.52%**
+- Format valid rate: **100.00%**
+- Truncation rate: 0.00%
+- Total latency: 4.26 s
+- Average latency: 0.137 s/question
+- Model calls: 31
+- Average output tokens: 1.1
+
+## Per subject
+
+| Subject | N | Accuracy | Format valid | Truncated | Avg latency (s) |
+|---|---:|---:|---:|---:|---:|
+| environmental_impact_assessment_engineer | 31 | 64.52% | 100.00% | 0.00% | 0.137 |
+
+## Per category
+
+| Category | N | Accuracy | Format valid |
+|---|---:|---:|---:|
+| Other | 31 | 64.52% | 100.00% |

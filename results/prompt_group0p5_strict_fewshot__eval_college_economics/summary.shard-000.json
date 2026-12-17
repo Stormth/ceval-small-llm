@@ -1,0 +1,57 @@
+{
+  "experiment_id": "strict_fewshot3",
+  "model": "outputs/experts_group_v2/like_model",
+  "overall": {
+    "n": 55,
+    "correct": 23,
+    "accuracy": 0.41818181818181815,
+    "format_valid": 55,
+    "format_valid_rate": 1.0,
+    "truncated": 0,
+    "truncation_rate": 0.0,
+    "errors": 0,
+    "total_latency_sec": 6.178194215055555,
+    "avg_latency_sec": 0.112330803910101,
+    "num_calls": 55,
+    "avg_calls_per_question": 1.0,
+    "output_tokens": 81,
+    "avg_output_tokens": 1.4727272727272727
+  },
+  "per_subject": {
+    "college_economics": {
+      "n": 55,
+      "correct": 23,
+      "accuracy": 0.41818181818181815,
+      "format_valid": 55,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 6.178194215055555,
+      "avg_latency_sec": 0.112330803910101,
+      "num_calls": 55,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 81,
+      "avg_output_tokens": 1.4727272727272727
+    }
+  },
+  "per_category": {
+    "Social Science": {
+      "n": 55,
+      "correct": 23,
+      "accuracy": 0.41818181818181815,
+      "format_valid": 55,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 6.178194215055555,
+      "avg_latency_sec": 0.112330803910101,
+      "num_calls": 55,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 81,
+      "avg_output_tokens": 1.4727272727272727
+    }
+  },
+  "error_types": {}
+}

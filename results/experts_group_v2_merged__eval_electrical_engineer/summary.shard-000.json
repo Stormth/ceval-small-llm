@@ -1,0 +1,57 @@
+{
+  "experiment_id": "exp01_strict_prompt",
+  "model": "outputs/experts_group_v2/like_model",
+  "overall": {
+    "n": 25,
+    "correct": 5,
+    "accuracy": 0.2,
+    "format_valid": 25,
+    "format_valid_rate": 1.0,
+    "truncated": 0,
+    "truncation_rate": 0.0,
+    "errors": 0,
+    "total_latency_sec": 7.666664385935292,
+    "avg_latency_sec": 0.30666657543741166,
+    "num_calls": 25,
+    "avg_calls_per_question": 1.0,
+    "output_tokens": 25,
+    "avg_output_tokens": 1.0
+  },
+  "per_subject": {
+    "electrical_engineer": {
+      "n": 25,
+      "correct": 5,
+      "accuracy": 0.2,
+      "format_valid": 25,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 7.666664385935292,
+      "avg_latency_sec": 0.30666657543741166,
+      "num_calls": 25,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 25,
+      "avg_output_tokens": 1.0
+    }
+  },
+  "per_category": {
+    "STEM": {
+      "n": 25,
+      "correct": 5,
+      "accuracy": 0.2,
+      "format_valid": 25,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 7.666664385935292,
+      "avg_latency_sec": 0.30666657543741166,
+      "num_calls": 25,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 25,
+      "avg_output_tokens": 1.0
+    }
+  },
+  "error_types": {}
+}

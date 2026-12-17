@@ -1,0 +1,57 @@
+{
+  "experiment_id": "strict_fewshot3",
+  "model": "outputs/experts_group_v2/like_model",
+  "overall": {
+    "n": 31,
+    "correct": 20,
+    "accuracy": 0.6451612903225806,
+    "format_valid": 31,
+    "format_valid_rate": 1.0,
+    "truncated": 0,
+    "truncation_rate": 0.0,
+    "errors": 0,
+    "total_latency_sec": 4.261468052631244,
+    "avg_latency_sec": 0.13746671137520142,
+    "num_calls": 31,
+    "avg_calls_per_question": 1.0,
+    "output_tokens": 35,
+    "avg_output_tokens": 1.1290322580645162
+  },
+  "per_subject": {
+    "environmental_impact_assessment_engineer": {
+      "n": 31,
+      "correct": 20,
+      "accuracy": 0.6451612903225806,
+      "format_valid": 31,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 4.261468052631244,
+      "avg_latency_sec": 0.13746671137520142,
+      "num_calls": 31,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 35,
+      "avg_output_tokens": 1.1290322580645162
+    }
+  },
+  "per_category": {
+    "Other": {
+      "n": 31,
+      "correct": 20,
+      "accuracy": 0.6451612903225806,
+      "format_valid": 31,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 4.261468052631244,
+      "avg_latency_sec": 0.13746671137520142,
+      "num_calls": 31,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 35,
+      "avg_output_tokens": 1.1290322580645162
+    }
+  },
+  "error_types": {}
+}

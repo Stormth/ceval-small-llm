@@ -1,0 +1,57 @@
+{
+  "experiment_id": "strict_fewshot3",
+  "model": "outputs/experts_group_v2/like_model",
+  "overall": {
+    "n": 37,
+    "correct": 22,
+    "accuracy": 0.5945945945945946,
+    "format_valid": 37,
+    "format_valid_rate": 1.0,
+    "truncated": 0,
+    "truncation_rate": 0.0,
+    "errors": 0,
+    "total_latency_sec": 4.465735425706953,
+    "avg_latency_sec": 0.12069555204613386,
+    "num_calls": 37,
+    "avg_calls_per_question": 1.0,
+    "output_tokens": 37,
+    "avg_output_tokens": 1.0
+  },
+  "per_subject": {
+    "college_programming": {
+      "n": 37,
+      "correct": 22,
+      "accuracy": 0.5945945945945946,
+      "format_valid": 37,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 4.465735425706953,
+      "avg_latency_sec": 0.12069555204613386,
+      "num_calls": 37,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 37,
+      "avg_output_tokens": 1.0
+    }
+  },
+  "per_category": {
+    "STEM": {
+      "n": 37,
+      "correct": 22,
+      "accuracy": 0.5945945945945946,
+      "format_valid": 37,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 4.465735425706953,
+      "avg_latency_sec": 0.12069555204613386,
+      "num_calls": 37,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 37,
+      "avg_output_tokens": 1.0
+    }
+  },
+  "error_types": {}
+}

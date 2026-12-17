@@ -1,0 +1,57 @@
+{
+  "experiment_id": "exp01_strict_prompt",
+  "model": "models/Qwen2.5-0.5B-Instruct",
+  "overall": {
+    "n": 25,
+    "correct": 12,
+    "accuracy": 0.48,
+    "format_valid": 24,
+    "format_valid_rate": 0.96,
+    "truncated": 0,
+    "truncation_rate": 0.0,
+    "errors": 0,
+    "total_latency_sec": 5.4585753019782715,
+    "avg_latency_sec": 0.21834301207913087,
+    "num_calls": 25,
+    "avg_calls_per_question": 1.0,
+    "output_tokens": 26,
+    "avg_output_tokens": 1.04
+  },
+  "per_subject": {
+    "college_economics": {
+      "n": 25,
+      "correct": 12,
+      "accuracy": 0.48,
+      "format_valid": 24,
+      "format_valid_rate": 0.96,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 5.4585753019782715,
+      "avg_latency_sec": 0.21834301207913087,
+      "num_calls": 25,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 26,
+      "avg_output_tokens": 1.04
+    }
+  },
+  "per_category": {
+    "Social Science": {
+      "n": 25,
+      "correct": 12,
+      "accuracy": 0.48,
+      "format_valid": 24,
+      "format_valid_rate": 0.96,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 5.4585753019782715,
+      "avg_latency_sec": 0.21834301207913087,
+      "num_calls": 25,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 26,
+      "avg_output_tokens": 1.04
+    }
+  },
+  "error_types": {}
+}

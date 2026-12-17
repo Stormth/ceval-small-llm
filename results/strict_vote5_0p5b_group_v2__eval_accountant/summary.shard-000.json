@@ -1,0 +1,57 @@
+{
+  "experiment_id": "strict_vote5",
+  "model": "outputs/experts_group_v2/wenke_model",
+  "overall": {
+    "n": 25,
+    "correct": 11,
+    "accuracy": 0.44,
+    "format_valid": 25,
+    "format_valid_rate": 1.0,
+    "truncated": 0,
+    "truncation_rate": 0.0,
+    "errors": 0,
+    "total_latency_sec": 4.668985912925564,
+    "avg_latency_sec": 0.18675943651702254,
+    "num_calls": 125,
+    "avg_calls_per_question": 5.0,
+    "output_tokens": 125,
+    "avg_output_tokens": 5.0
+  },
+  "per_subject": {
+    "accountant": {
+      "n": 25,
+      "correct": 11,
+      "accuracy": 0.44,
+      "format_valid": 25,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 4.668985912925564,
+      "avg_latency_sec": 0.18675943651702254,
+      "num_calls": 125,
+      "avg_calls_per_question": 5.0,
+      "output_tokens": 125,
+      "avg_output_tokens": 5.0
+    }
+  },
+  "per_category": {
+    "Other": {
+      "n": 25,
+      "correct": 11,
+      "accuracy": 0.44,
+      "format_valid": 25,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 4.668985912925564,
+      "avg_latency_sec": 0.18675943651702254,
+      "num_calls": 125,
+      "avg_calls_per_question": 5.0,
+      "output_tokens": 125,
+      "avg_output_tokens": 5.0
+    }
+  },
+  "error_types": {}
+}

@@ -1,0 +1,57 @@
+{
+  "experiment_id": "exp01_strict_prompt",
+  "model": "outputs/experts_group_v2/wenke_model",
+  "overall": {
+    "n": 25,
+    "correct": 10,
+    "accuracy": 0.4,
+    "format_valid": 25,
+    "format_valid_rate": 1.0,
+    "truncated": 0,
+    "truncation_rate": 0.0,
+    "errors": 0,
+    "total_latency_sec": 8.349966082780156,
+    "avg_latency_sec": 0.33399864331120627,
+    "num_calls": 25,
+    "avg_calls_per_question": 1.0,
+    "output_tokens": 25,
+    "avg_output_tokens": 1.0
+  },
+  "per_subject": {
+    "art_studies": {
+      "n": 25,
+      "correct": 10,
+      "accuracy": 0.4,
+      "format_valid": 25,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 8.349966082780156,
+      "avg_latency_sec": 0.33399864331120627,
+      "num_calls": 25,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 25,
+      "avg_output_tokens": 1.0
+    }
+  },
+  "per_category": {
+    "Humanities": {
+      "n": 25,
+      "correct": 10,
+      "accuracy": 0.4,
+      "format_valid": 25,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 8.349966082780156,
+      "avg_latency_sec": 0.33399864331120627,
+      "num_calls": 25,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 25,
+      "avg_output_tokens": 1.0
+    }
+  },
+  "error_types": {}
+}

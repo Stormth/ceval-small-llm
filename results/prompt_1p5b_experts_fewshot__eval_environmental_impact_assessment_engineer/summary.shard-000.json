@@ -1,0 +1,57 @@
+{
+  "experiment_id": "strict_fewshot3",
+  "model": "/work/shared_cache/huggingface/transformers/models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "overall": {
+    "n": 31,
+    "correct": 23,
+    "accuracy": 0.7419354838709677,
+    "format_valid": 31,
+    "format_valid_rate": 1.0,
+    "truncated": 0,
+    "truncation_rate": 0.0,
+    "errors": 0,
+    "total_latency_sec": 6.7548284586519,
+    "avg_latency_sec": 0.21789769221457742,
+    "num_calls": 31,
+    "avg_calls_per_question": 1.0,
+    "output_tokens": 31,
+    "avg_output_tokens": 1.0
+  },
+  "per_subject": {
+    "environmental_impact_assessment_engineer": {
+      "n": 31,
+      "correct": 23,
+      "accuracy": 0.7419354838709677,
+      "format_valid": 31,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 6.7548284586519,
+      "avg_latency_sec": 0.21789769221457742,
+      "num_calls": 31,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 31,
+      "avg_output_tokens": 1.0
+    }
+  },
+  "per_category": {
+    "Other": {
+      "n": 31,
+      "correct": 23,
+      "accuracy": 0.7419354838709677,
+      "format_valid": 31,
+      "format_valid_rate": 1.0,
+      "truncated": 0,
+      "truncation_rate": 0.0,
+      "errors": 0,
+      "total_latency_sec": 6.7548284586519,
+      "avg_latency_sec": 0.21789769221457742,
+      "num_calls": 31,
+      "avg_calls_per_question": 1.0,
+      "output_tokens": 31,
+      "avg_output_tokens": 1.0
+    }
+  },
+  "error_types": {}
+}

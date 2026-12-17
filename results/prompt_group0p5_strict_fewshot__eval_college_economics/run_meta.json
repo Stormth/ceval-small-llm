@@ -1,0 +1,78 @@
+{
+  "experiment_id": "strict_fewshot3",
+  "config_path": "/work/2026/guotianhang/ceval-small-llm/configs/base.yaml",
+  "config": {
+    "project_name": "ceval-small-llm",
+    "seed": 42,
+    "model": {
+      "name_or_path": "Qwen/Qwen2.5-0.5B-Instruct",
+      "local_path": "outputs/experts_group_v2/like_model",
+      "revision": null,
+      "cache_dir": null,
+      "trust_remote_code": false,
+      "torch_dtype": "auto",
+      "device": "auto",
+      "local_files_only": true,
+      "low_cpu_mem_usage": false,
+      "attn_implementation": null
+    },
+    "data": {
+      "subset_path": "data/eval_extended.jsonl",
+      "fewshot_path": "data/fewshot_examples.jsonl"
+    },
+    "prompt": {
+      "template": "strict_fewshot",
+      "system": "你是一个严谨的中文考试答题助手。",
+      "num_examples": 3
+    },
+    "method": {
+      "name": "single"
+    },
+    "generation": {
+      "max_new_tokens": 32,
+      "do_sample": false,
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "repetition_penalty": null
+    },
+    "runtime": {
+      "shard_index": 0,
+      "num_shards": 1,
+      "log_every": 10,
+      "mock": false
+    },
+    "output": {
+      "run_dir": null
+    },
+    "_config_path": "/work/2026/guotianhang/ceval-small-llm/configs/base.yaml",
+    "experiment": {
+      "id": "strict_fewshot3",
+      "owner": "shared",
+      "description": "Strict single-letter prompt with 3 answer-only few-shot examples."
+    }
+  },
+  "subset_path": "data/eval_extended.jsonl",
+  "subset_sha256": "51f082d3634dd910807a371b07add454b8b69d495424b8fb873a544069877ecd",
+  "num_shards": 1,
+  "created_at": "2026-12-07T16:19:48.860526+00:00",
+  "git_commit": "c36a1564636c49c3d2baa48a4ac72c40329900da",
+  "model": {
+    "backend": "transformers",
+    "model": "outputs/experts_group_v2/like_model",
+    "adapter": null,
+    "revision": null,
+    "device": "cuda",
+    "dtype": "torch.float16",
+    "torch": "2.14.0+cu130",
+    "transformers": "5.17.0",
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "cuda_device_name": "NVIDIA GeForce RTX 4090 D"
+  },
+  "packages": {
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "safetensors": "0.8.0",
+    "numpy": "2.5.3"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "experiment_id": "exp05_logit_strict",
+  "config_path": "/work/2026/guotianhang/ceval-small-llm/configs/base.yaml",
+  "config": {
+    "project_name": "ceval-small-llm",
+    "seed": 42,
+    "model": {
+      "name_or_path": "Qwen/Qwen2.5-0.5B-Instruct",
+      "local_path": "/work/shared_cache/huggingface/transformers/models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "revision": null,
+      "cache_dir": null,
+      "trust_remote_code": false,
+      "torch_dtype": "auto",
+      "device": "auto",
+      "local_files_only": true,
+      "low_cpu_mem_usage": false,
+      "attn_implementation": null,
+      "adapter_path": "outputs/experts_1p5b/accountant"
+    },
+    "data": {
+      "subset_path": "data/eval_extended.jsonl",
+      "fewshot_path": "data/fewshot_examples.jsonl"
+    },
+    "prompt": {
+      "template": "strict",
+      "system": "你是一个严谨的中文考试答题助手。",
+      "num_examples": 3
+    },
+    "method": {
+      "name": "logit"
+    },
+    "generation": {
+      "max_new_tokens": 1,
+      "do_sample": false,
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "repetition_penalty": null
+    },
+    "runtime": {
+      "shard_index": 0,
+      "num_shards": 1,
+      "log_every": 10,
+      "mock": false
+    },
+    "output": {
+      "run_dir": null
+    },
+    "_config_path": "/work/2026/guotianhang/ceval-small-llm/configs/base.yaml",
+    "experiment": {
+      "id": "exp05_logit_strict",
+      "owner": "ly",
+      "description": "Score A/B/C/D from next-token logits; strict prompt."
+    }
+  },
+  "subset_path": "data/eval_extended.jsonl",
+  "subset_sha256": "51f082d3634dd910807a371b07add454b8b69d495424b8fb873a544069877ecd",
+  "num_shards": 1,
+  "created_at": "2026-12-07T12:53:37.683383+00:00",
+  "git_commit": "231dbaf61166fd09c14c5bac52edac4db726aba9",
+  "model": {
+    "backend": "transformers",
+    "model": "/work/shared_cache/huggingface/transformers/models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "adapter": "outputs/experts_1p5b/accountant",
+    "revision": null,
+    "device": "cuda",
+    "dtype": "torch.float16",
+    "torch": "2.14.0+cu130",
+    "transformers": "5.17.0",
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "cuda_device_name": "NVIDIA GeForce RTX 4090 D"
+  },
+  "packages": {
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "safetensors": "0.8.0",
+    "numpy": "2.5.3"
+  }
+}

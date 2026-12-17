@@ -1,0 +1,23 @@
+# exp01_strict_prompt
+
+- Model: `outputs/experts_full/college_programming`
+- Questions: 25
+- Accuracy: **60.00%**
+- Format valid rate: **100.00%**
+- Truncation rate: 0.00%
+- Total latency: 4.06 s
+- Average latency: 0.163 s/question
+- Model calls: 25
+- Average output tokens: 1.0
+
+## Per subject
+
+| Subject | N | Accuracy | Format valid | Truncated | Avg latency (s) |
+|---|---:|---:|---:|---:|---:|
+| college_programming | 25 | 60.00% | 100.00% | 0.00% | 0.163 |
+
+## Per category
+
+| Category | N | Accuracy | Format valid |
+|---|---:|---:|---:|
+| STEM | 25 | 60.00% | 100.00% |
